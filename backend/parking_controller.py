@@ -17,6 +17,7 @@ class ParkingController:
         for lot in self.parking_lots:
             status = "Available" if lot.is_available else "Occupied"
             print(f"Location: {lot.location}, Status: {status}")
+            print(f"Location from method: {lot.get_lot_location()}, Status: {status}")
     
     
 
