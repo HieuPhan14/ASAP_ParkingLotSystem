@@ -3,15 +3,26 @@ from parking_lot import ParkingLot
 class ParkingController:
     def __init__(self):
         self.parking_lots = []
-        
-    def generate_parking_lots(self, num_lots: int, lot_size: tuple):
-        for _ in range(num_lots):
-            lot = ParkingLot(lot_size[0], lot_size[1])
-            self.parking_lots.append(lot)
 
-    def add_parking_lot(self, parking_lot_size: tuple, is_available: bool = True):
-        lot = ParkingLot(parking_lot_size[0], parking_lot_size[1], is_available)
-        self.parking_lots.append(lot)
+    def generate_parking_lots(self, row: int, column: int):
+        for _ in range(row):
+            for _ in range(column):
+                lot = ParkingLot(_,_)
+                self.parking_lots.append(lot)
 
     def get_available_lots(self):
         return [lot for lot in self.parking_lots if lot.is_available]
+    
+    def display_lots(self):
+        for lot in self.parking_lots:
+            status = "Available" if lot.is_available else "Occupied"
+            print(f"Location: {lot.location}, Status: {status}")
+    
+    
+
+if __name__ == "__main__":
+    controller = ParkingController()
+    controller.generate_parking_lots(2, 3)
+    available_lots = controller.get_available_lots()
+    print(f"Total Available Lots: {len(available_lots)}")
+    controller.display_lots()
