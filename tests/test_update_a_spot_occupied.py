@@ -11,7 +11,7 @@ from parking_lot import ParkingLot
 
 def test_update_a_spot_occupied_sets_unavailable():
     controller = ParkingController()
-    lot = ParkingLot(2, 3, True)
+    lot = ParkingLot(1, 2, 3, "A", True)
     controller.parking_lots = [lot]
 
     controller.update_a_spot_occupied(2, 3, True)
@@ -21,7 +21,7 @@ def test_update_a_spot_occupied_sets_unavailable():
 
 def test_update_a_spot_occupied_sets_available():
     controller = ParkingController()
-    lot = ParkingLot(2, 3, False)
+    lot = ParkingLot(1, 2, 3, "A", False)
     controller.parking_lots = [lot]
 
     controller.update_a_spot_occupied(2, 3, False)
@@ -31,7 +31,7 @@ def test_update_a_spot_occupied_sets_available():
 
 def test_update_a_spot_occupied_not_found_prints_message(capsys):
     controller = ParkingController()
-    controller.parking_lots = [ParkingLot(0, 0, True)]
+    controller.parking_lots = [ParkingLot(1, 0, 0, "A", True)]
 
     controller.update_a_spot_occupied(1, 1, True)
 

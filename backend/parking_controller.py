@@ -8,7 +8,7 @@ class ParkingController:
         # Generate parking lots in a 2d grid
         for x in range(row):
             for y in range(column):
-                lot = ParkingLot(x, y)
+                lot = ParkingLot(2, x, y, "", True)
                 self.parking_lots.append(lot)
 
     def get_available_lots(self):
@@ -19,8 +19,7 @@ class ParkingController:
         # showing all parking lots with their status
         for lot in self.parking_lots:
             status = "Available" if lot.is_available else "Occupied"
-            print(f"Location: {lot.location}, Status: {status}")
-            # print(f"Location from method: {lot.get_lot_location()}, Status: {status}")
+            print(f"parking lot id: {lot.id},floor level: {lot.parking_floor_level}, Location: {lot.location}, Status: {status}, Zone: {lot.zone}")
     
     def update_a_spot_occupied(self, x: float, y: float, occupied: bool):
         # Update a specific parking lot's availability
