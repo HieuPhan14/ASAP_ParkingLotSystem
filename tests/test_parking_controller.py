@@ -1,9 +1,10 @@
 from pathlib import Path
 import sys
-    """
-    Test suite for the ParkingController class.
-    I have used AI to generate the test
-    """
+
+"""
+Test suite for the ParkingController class.
+I have used AI to generate the test
+"""
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 BACKEND_DIR = PROJECT_ROOT / "backend"
 sys.path.insert(0, str(BACKEND_DIR))
@@ -31,11 +32,11 @@ def test_generate_parking_lots_creates_expected_locations():
     assert all(isinstance(lot, ParkingLot) for lot in controller.parking_lots)
     assert [lot.location for lot in controller.parking_lots] == [
         (0, 0),
+        (0, 1),
+        (0, 2),
+        (1, 0),
         (1, 1),
-        (2, 2),
-        (0, 0),
-        (1, 1),
-        (2, 2),
+        (1, 2),
     ]
 
 
@@ -60,7 +61,5 @@ def test_display_lots_prints_status_and_locations(capsys):
 
     assert out == (
         "Location: (0, 0), Status: Available\n"
-        "Location from method: (0, 0), Status: Available\n"
         "Location: (1, 1), Status: Occupied\n"
-        "Location from method: (1, 1), Status: Occupied\n"
     )
