@@ -1,4 +1,12 @@
+from pathlib import Path
+import sys
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+BACKEND_DIR = PROJECT_ROOT / "backend"
+sys.path.insert(0, str(BACKEND_DIR))
+
 from parking_lot import ParkingLot
+
 
 class ParkingController:
     def __init__(self):
@@ -8,7 +16,7 @@ class ParkingController:
         # Generate parking lots in a 2d grid
         for x in range(row):
             for y in range(column):
-                lot = ParkingLot(2, x, y, "", True)
+                lot = ParkingLot(2, x, y, "A", True)
                 self.parking_lots.append(lot)
 
     def get_available_lots(self):
@@ -37,6 +45,11 @@ class ParkingController:
         for lot in self.parking_lots:
             if lot.is_available == False:
                 print("Occupied Lot:", lot.location)
+                
+    
+    def get_parking_lot_by_zone(self, zone: str):
+        # Return parking lots in a specific zone
+        return [lot for lot in self.parking_lots if lot.zone == zone]
     
     
     
