@@ -1,0 +1,54 @@
+classDiagram
+    class Vehicle {
+      +int vehicleId
+      +string plateNumber
+      +string make
+      +string model
+      +string color
+    }
+
+    class ParkingLot {
+      +int lotId
+      +string lotName
+      +string zone
+      +int capacity
+      +string status
+      +int availableSpotCount()
+    }
+
+    class ParkingSpot {
+      +int spotId
+      +string spotCode
+      +string spotType
+      +string status
+      +bool isAvailable()
+    }
+
+    class Destination {
+      +int destinationId
+      +string destinationName
+      +string terminal
+    }
+
+    class LotDestinationCost {
+      +int lotId
+      +int destinationId
+      +int walkMinutes
+      +int distanceMeters
+      +float pathCost
+    }
+
+    class ParkingEvent {
+      +int parkingEventId
+      +datetime parkedAt
+      +datetime leftAt
+    }
+
+    ParkingLot "1" --> "1..*" ParkingSpot : contains
+    ParkingLot "1" --> "0..*" LotDestinationCost : has
+    Destination "1" --> "0..*" LotDestinationCost : has
+
+    Vehicle "1" --> "0..*" ParkingEvent : creates
+    ParkingLot "1" --> "0..*" ParkingEvent : occurs_at
+    ParkingSpot "1" --> "0..*" ParkingEvent : uses
+    Destination "1" --> "0..*" ParkingEvent : for
