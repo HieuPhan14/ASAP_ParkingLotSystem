@@ -1,0 +1,5 @@
+fastapi
+motor
+python-dotenv
+pymongo[srv]==3.11
+certifi

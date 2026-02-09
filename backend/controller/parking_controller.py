@@ -7,6 +7,8 @@ sys.path.insert(0, str(BACKEND_DIR))
 
 from parking_lot import ParkingLot
 
+from app.db import get_db
+
 
 class ParkingController:
     def __init__(self):
@@ -51,6 +53,27 @@ class ParkingController:
         # Return parking lots in a specific zone
         return [lot for lot in self.parking_lots if lot.zone == zone]
     
+    def get_current_parking_lots(self):
+        return self.parking_lots
+    
+    
+    # @staticmethod
+    # def lot_to_doc(lot):
+    #     return {
+    #         "lot_id": lot.id,
+    #         "parking_floor_level": lot.parking_floor_level,
+    #         "x": lot.location[0],
+    #         "y": lot.location[1],
+    #         "zone": lot.zone,
+    #         "is_available": lot.is_available,
+    #     }
+
+    async def save_parking_lots_to_mongodb(self):
+        db = get_db()
+        docs_to_add = self.get_current_parking_lots()
+        result = await db.parking_lots.insert_many(docs_to_add)
+        return {"insert_counted": len(result.inserted_ids)}
+            
     
     
 
@@ -59,7 +82,7 @@ if __name__ == "__main__":
     controller.generate_parking_lots(3, 3)
     available_lots = controller.get_available_lots()
     print(f"Total Available Lots: {len(available_lots)}")
-    controller.display_lots()
+    # controller.display_lots()
     controller.update_a_spot_occupied(1, 1, True)
     controller.update_a_spot_occupied(1, 2, True)
     controller.display_lots()
