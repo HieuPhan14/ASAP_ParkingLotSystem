@@ -1,5 +1,6 @@
 fastapi
-motor
+motor>=3.5,<4
 python-dotenv
-pymongo[srv]==3.11
+pymongo[srv]>=4.6,<5
 certifi
+uvicorn
