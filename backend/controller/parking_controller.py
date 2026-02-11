@@ -72,8 +72,8 @@ class ParkingController:
 
     async def save_parking_lots_to_mongodb(
         self,
-        db_name: str = "test_pakring",
-        collection_name: str = "parking",
+        db_name: str = "parkingLotDB",
+        collection_name: str = "parkingLotCollection",
     ):
         db = get_db()
         target_collection = db.client[db_name][collection_name]

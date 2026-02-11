@@ -198,3 +198,55 @@ async def get_all_parking_lots(
         db_name=db_name,
         collection_name=collection_name,
     )
+
+
+
+@app.post("/seed_parking_lots_db")
+async def seed_parking_lots_db(
+    row: int,
+    column: int,
+    db_name: str = "parkingLotDB",
+    collection_name: str = "parking_lots",
+):
+    parking_controller = ParkingController()
+    parking_controller.generate_parking_lots(row, column)
+    result = await parking_controller.save_parking_lots_to_mongodb(
+        db_name=db_name,
+        collection_name=collection_name,
+    )
+    return {
+        "generated_count": len(parking_controller.parking_lots),
+        "inserted_count": result["inserted_count"],
+        "database": db_name,
+        "collection": collection_name,
+    }
+    
+    
+
+
+
+@app.get("/get_all_parking_lots_db")
+async def get_all_parking_lots_db(
+    limit: int = 1000,
+    db_name: str = "parkingLotDB",
+    collection_name: str = "parking_lots",
+):
+    return await get_all_parking_spots(
+        limit=limit,
+        db_name=db_name,
+        collection_name=collection_name,
+    )
+
+@app.delete("/remove_all_parking_lots")
+async def remove_all_parking_lots():
+    try:
+        db = get_db()
+        result = await db.client["parkingLotDB"]["parkingLotCollection"].delete_many({})
+        return {
+            "success": True,
+            "deleted_count": result.deleted_count,
+            "database": "parkingLotDB",
+            "collection": "parkingLotCollection",
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to delete documents: {exc}")
