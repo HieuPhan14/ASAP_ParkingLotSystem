@@ -50,28 +50,28 @@ def health_check():
 #     }
 
 
-@app.get("/parking-lots")
-async def get_all_parking_lots(limit: int = 1000):
-    if limit < 1:
-        raise HTTPException(status_code=400, detail="limit must be >= 1")
+# @app.get("/parking-lots")
+# async def get_all_parking_lots(limit: int = 1000):
+#     if limit < 1:
+#         raise HTTPException(status_code=400, detail="limit must be >= 1")
 
-    try:
-        db = get_db()
-        parking_db = db.client["parking_db"]
-        collections = await parking_db.list_collection_names()
-        payload = {}
-        for name in collections:
-            docs = await parking_db[name].find({}).limit(limit).to_list(length=limit)
-            payload[name] = [_serialize_doc(doc) for doc in docs]
+#     try:
+#         db = get_db()
+#         parking_db = db.client["parking_db"]
+#         collections = await parking_db.list_collection_names()
+#         payload = {}
+#         for name in collections:
+#             docs = await parking_db[name].find({}).limit(limit).to_list(length=limit)
+#             payload[name] = [_serialize_doc(doc) for doc in docs]
 
-        return {
-            "database": "sample_analytics",
-            "collections": collections,
-            "limit_per_collection": limit,
-            "data": payload,
-        }
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Failed to fetch sample_analytics: {exc}")
+#         return {
+#             "database": "sample_analytics",
+#             "collections": collections,
+#             "limit_per_collection": limit,
+#             "data": payload,
+#         }
+#     except Exception as exc:
+#         raise HTTPException(status_code=500, detail=f"Failed to fetch sample_analytics: {exc}")
         
       
     
@@ -93,12 +93,12 @@ async def get_sample_analytics_data(limit_per_collection: int = 100):
 
     try:
         db = get_db()
-        analytics_db = db.client["sample_analytics"]
-        collections = await analytics_db.list_collection_names()
+        target_db = db.client["sample_analytics"]
+        collections = await target_db.list_collection_names()
 
         payload = {}
         for name in collections:
-            docs = await analytics_db[name].find({}).limit(limit_per_collection).to_list(length=limit_per_collection)
+            docs = await target_db[name].find({}).limit(limit_per_collection).to_list(length=limit_per_collection)
             payload[name] = [_serialize_doc(doc) for doc in docs]
 
         return {
@@ -118,8 +118,8 @@ async def get_sample_analytics_collection(collection_name: str, limit: int = 200
 
     try:
         db = get_db()
-        analytics_db = db.client["sample_analytics"]
-        docs = await analytics_db[collection_name].find({}).limit(limit).to_list(length=limit)
+        target_db = db.client["sample_analytics"]
+        docs = await target_db[collection_name].find({}).limit(limit).to_list(length=limit)
         return {
             "database": "sample_analytics",
             "collection": collection_name,
@@ -143,3 +143,58 @@ async def get_sample_analytics_collection(collection_name: str, limit: int = 200
     
     
     
+@app.post("/seed_parking_lots")
+async def seed_parking_lots(
+    row: int,
+    column: int,
+    db_name: str = "test_pakring",
+    collection_name: str = "parking",
+):
+    parking_controller = ParkingController()
+    parking_controller.generate_parking_lots(row, column)
+    result = await parking_controller.save_parking_lots_to_mongodb(
+        db_name=db_name,
+        collection_name=collection_name,
+    )
+    return {
+        "generated_count": len(parking_controller.parking_lots),
+        "inserted_count": result["inserted_count"],
+        "database": db_name,
+        "collection": collection_name,
+    }
+    
+
+@app.get("/get_all_parking_spots")
+async def get_all_parking_spots(
+    limit: int = 1000,
+    db_name: str = "test_pakring",
+    collection_name: str = "parking",
+):
+    if limit < 1:
+        raise HTTPException(status_code=400, detail="limit must be >= 1")
+
+    try:
+        db = get_db()
+        target_collection = db.client[db_name][collection_name]
+        docs = await target_collection.find({}).limit(limit).to_list(length=limit)
+        return {
+            "database": db_name,
+            "collection": collection_name,
+            "count": len(docs),
+            "data": [_serialize_doc(doc) for doc in docs],
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch {db_name}.{collection_name}: {exc}")
+
+
+@app.get("/get_all_parking_lots")
+async def get_all_parking_lots(
+    limit: int = 1000,
+    db_name: str = "test_pakring",
+    collection_name: str = "parking",
+):
+    return await get_all_parking_spots(
+        limit=limit,
+        db_name=db_name,
+        collection_name=collection_name,
+    )

@@ -57,22 +57,31 @@ class ParkingController:
         return self.parking_lots
     
     
-    # @staticmethod
-    # def lot_to_doc(lot):
-    #     return {
-    #         "lot_id": lot.id,
-    #         "parking_floor_level": lot.parking_floor_level,
-    #         "x": lot.location[0],
-    #         "y": lot.location[1],
-    #         "zone": lot.zone,
-    #         "is_available": lot.is_available,
-    #     }
+    @staticmethod
+    def lot_to_doc(lot: ParkingLot):
+        return {
+            "lot_id": lot.id,
+            "parking_floor_level": lot.parking_floor_level,
+            "location": {
+                "x": lot.location[0],
+                "y": lot.location[1],
+            },
+            "zone": lot.zone,
+            "is_available": lot.is_available,
+        }
 
-    async def save_parking_lots_to_mongodb(self):
+    async def save_parking_lots_to_mongodb(
+        self,
+        db_name: str = "test_pakring",
+        collection_name: str = "parking",
+    ):
         db = get_db()
-        docs_to_add = self.get_current_parking_lots()
-        result = await db.parking_lots.insert_many(docs_to_add)
-        return {"insert_counted": len(result.inserted_ids)}
+        target_collection = db.client[db_name][collection_name]
+        docs_to_add = [self.lot_to_doc(lot) for lot in self.get_current_parking_lots()]
+        if not docs_to_add:
+            return {"inserted_count": 0}
+        result = await target_collection.insert_many(docs_to_add)
+        return {"inserted_count": len(result.inserted_ids)}
             
     
     
