@@ -57,27 +57,88 @@ async def get_all_parking_lots(limit: int = 1000):
 
     try:
         db = get_db()
-        cursor = db.parking_lots.find({}).limit(limit)
-        docs = await cursor.to_list(length=limit)
+        parking_db = db.client["parking_db"]
+        collections = await parking_db.list_collection_names()
+        payload = {}
+        for name in collections:
+            docs = await parking_db[name].find({}).limit(limit).to_list(length=limit)
+            payload[name] = [_serialize_doc(doc) for doc in docs]
 
-        for doc in docs:
-            if "_id" in doc and isinstance(doc["_id"], ObjectId):
-                doc["_id"] = str(doc["_id"])
-
-        return {"count": len(docs), "data": docs}
+        return {
+            "database": "sample_analytics",
+            "collections": collections,
+            "limit_per_collection": limit,
+            "data": payload,
+        }
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Failed to fetch parking_lots: {exc}")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch sample_analytics: {exc}")
+        
+      
     
     
+def _serialize_doc(doc: dict) -> dict:
+    serialized = {}
+    for key, value in doc.items():
+        if isinstance(value, ObjectId):
+            serialized[key] = str(value)
+        else:
+            serialized[key] = value
+    return serialized
 
-@app.post("/seed_parking_lots")
-async def seed_parking_lots(row: int, column:int):
-    parking_controller = ParkingController()
-    parking_controller.generate_parking_lots(row, column)
-    parking_controller.update_a_spot_occupied(0, 1, False)
-    parking_controller.update_a_spot_occupied(2, 0, False)
-    result = await parking_controller.save_parking_lots_to_mongodb()
-    return {result.inserted_id
+
+@app.get("/sample-analytics")
+async def get_sample_analytics_data(limit_per_collection: int = 100):
+    if limit_per_collection < 1:
+        raise HTTPException(status_code=400, detail="limit_per_collection must be >= 1")
+
+    try:
+        db = get_db()
+        analytics_db = db.client["sample_analytics"]
+        collections = await analytics_db.list_collection_names()
+
+        payload = {}
+        for name in collections:
+            docs = await analytics_db[name].find({}).limit(limit_per_collection).to_list(length=limit_per_collection)
+            payload[name] = [_serialize_doc(doc) for doc in docs]
+
+        return {
+            "database": "sample_analytics",
+            "collections": collections,
+            "limit_per_collection": limit_per_collection,
+            "data": payload,
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch sample_analytics: {exc}")
+
+
+@app.get("/sample-analytics/{collection_name}")
+async def get_sample_analytics_collection(collection_name: str, limit: int = 200):
+    if limit < 1:
+        raise HTTPException(status_code=400, detail="limit must be >= 1")
+
+    try:
+        db = get_db()
+        analytics_db = db.client["sample_analytics"]
+        docs = await analytics_db[collection_name].find({}).limit(limit).to_list(length=limit)
+        return {
+            "database": "sample_analytics",
+            "collection": collection_name,
+            "count": len(docs),
+            "data": [_serialize_doc(doc) for doc in docs],
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch sample_analytics.{collection_name}: {exc}")
+
+
+
+# @app.post("/seed_parking_lots")
+# async def seed_parking_lots(row: int, column:int):
+#     parking_controller = ParkingController()
+#     parking_controller.generate_parking_lots(row, column)
+#     parking_controller.update_a_spot_occupied(0, 1, False)
+#     parking_controller.update_a_spot_occupied(2, 0, False)
+#     result = await parking_controller.save_parking_lots_to_mongodb()
+#     return {result.inserted_id}
     
     
     
