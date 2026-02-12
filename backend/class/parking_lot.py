@@ -16,6 +16,9 @@ class ParkingLot:
         str_id = f"{self.parking_floor_level}{self.location[0]}{self.location[1]}"
         int_id = int(str_id)
         return int_id
+    
+    def get_parking_id(self):
+        return self.id
 
 
 if __name__ == "__main__":

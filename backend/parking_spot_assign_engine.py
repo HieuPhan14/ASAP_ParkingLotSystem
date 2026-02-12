@@ -62,7 +62,7 @@ if __name__ == "__main__":
     engine.destination_controller.add_destination("Korean Air", 1, 2, {"flight_type": "International", "zone": "A"})
     engine.destination_controller.add_destination("Air Canada", 3, 4, {"flight_type": "Domestic", "zone": "B"})
     
-    closest_lot = engine.find_the_closest_parking_lot_to_the_destination("Korean Air")
+    closest_lot = engine.find_the_closest_parking_lot_to_the_destination("Korean Air", "International")
     print(closest_lot.get_lot_location())
     if closest_lot:
         print(f"Closest parking lot to Korean Air: ID {closest_lot.id}, Location {closest_lot.location}")

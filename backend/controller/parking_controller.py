@@ -7,8 +7,6 @@ sys.path.insert(0, str(BACKEND_DIR))
 
 from parking_lot import ParkingLot
 
-from app.db import get_db
-
 
 class ParkingController:
     def __init__(self):
@@ -35,7 +33,7 @@ class ParkingController:
         # Update a specific parking lot's availability
         for lot in self.parking_lots:
             if lot.location == (x, y):
-                lot.is_available = not occupied
+                lot.is_available = occupied
                 return
 
         print("Parking lot not found.")
@@ -75,6 +73,8 @@ class ParkingController:
         db_name: str = "parkingLotDB",
         collection_name: str = "parkingLotCollection",
     ):
+        from app.db import get_db
+
         db = get_db()
         target_collection = db.client[db_name][collection_name]
         docs_to_add = [self.lot_to_doc(lot) for lot in self.get_current_parking_lots()]
@@ -92,8 +92,8 @@ if __name__ == "__main__":
     available_lots = controller.get_available_lots()
     print(f"Total Available Lots: {len(available_lots)}")
     # controller.display_lots()
-    controller.update_a_spot_occupied(1, 1, True)
-    controller.update_a_spot_occupied(1, 2, True)
+    controller.update_a_spot_occupied(1, 1, False)
+    controller.update_a_spot_occupied(1, 2, False)
     controller.display_lots()
     controller.display_occupied_lots()
     print("After updating 2 lots to occupied:")
