@@ -1,8 +1,10 @@
 import os
 from pathlib import Path
 import sys
+from typing import Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 from dotenv import load_dotenv
 from bson import ObjectId
 
@@ -89,6 +91,12 @@ def _serialize_doc(doc: dict) -> dict:
         else:
             serialized[key] = value
     return serialized
+
+
+class AssignParkingSpotRequest(BaseModel):
+    floor_level: int
+    ariline: Optional[str] = None
+    airline: Optional[str] = None
 
 
 @app.get("/sample-analytics")
@@ -308,7 +316,15 @@ async def remove_all_parking_lots():
 
 
 @app.post("/assign_parking_spot")
-async def assign_parking_spot(floor_level: int, airline: str):
+async def assign_parking_spot(payload: AssignParkingSpotRequest):
+    floor_level = payload.floor_level
+    airline = payload.airline or payload.ariline
+    if not airline:
+        raise HTTPException(
+            status_code=422,
+            detail="Missing airline. Provide 'ariline' (frontend) or 'airline'.",
+        )
+
     parking_controller = ParkingController()
     destination_controller = DestinationController()
 
@@ -316,7 +332,7 @@ async def assign_parking_spot(floor_level: int, airline: str):
     # parking_lot_assign_engine will be assigning the closest parking spot to the destination
 
     # now it simply update the 1,1  parking spot to be occuppied
-    parking_controller.update_a_spot_occupied(1, 1, False)
+    # parking_controller.update_a_spot_occupied(1, 1, False)
 
     try:
         db = get_db()
@@ -327,12 +343,6 @@ async def assign_parking_spot(floor_level: int, airline: str):
             _serialize_doc(assigned_parking_lot[0]) if assigned_parking_lot else None
         )
         return assigned_doc
-        return {
-            "success": True,
-            "assigned_parking_lot": assigned_doc,
-            "database": DB_NAME,
-            "collection": COLLECTION_NAME,
-        }
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to assign parking lot: {exc}")
 
