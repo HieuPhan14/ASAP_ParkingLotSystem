@@ -27,7 +27,7 @@ app = FastAPI(title="Smart Parking API")
 # FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:3000")
 # origins = 
 
-origins = ["http://localhost:5174/", "http://localhost:5173/"]
+origins = ["http://localhost:5174", "http://localhost:5173"]
 
 app.add_middleware(
     CORSMiddleware,
@@ -43,43 +43,6 @@ def health_check():
     return {"status": "ok", "message": "API is running"}
 
 
-
-
-# @app.api_route("/parking-lots/seed", methods=["GET", "POST"])
-# async def seed_parking_lots(row: int = 3, column: int = 3):
-#     controller = ParkingController()
-#     controller.generate_parking_lots(row, column)
-#     result = await controller.save_parking_lots_to_mongodb()
-#     return {
-#         "generated_count": len(controller.parking_lots),
-#         "inserted_count": result["inserted_count"],
-#         "collection": "parking_lots",
-#     }
-
-
-# @app.get("/parking-lots")
-# async def get_all_parking_lots(limit: int = 1000):
-#     if limit < 1:
-#         raise HTTPException(status_code=400, detail="limit must be >= 1")
-
-#     try:
-#         db = get_db()
-#         parking_db = db.client["parking_db"]
-#         collections = await parking_db.list_collection_names()
-#         payload = {}
-#         for name in collections:
-#             docs = await parking_db[name].find({}).limit(limit).to_list(length=limit)
-#             payload[name] = [_serialize_doc(doc) for doc in docs]
-
-#         return {
-#             "database": "sample_analytics",
-#             "collections": collections,
-#             "limit_per_collection": limit,
-#             "data": payload,
-#         }
-#     except Exception as exc:
-#         raise HTTPException(status_code=500, detail=f"Failed to fetch sample_analytics: {exc}")
-        
       
     
     
@@ -142,78 +105,6 @@ async def get_sample_analytics_collection(collection_name: str, limit: int = 200
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to fetch sample_analytics.{collection_name}: {exc}")
 
-
-
-# @app.post("/seed_parking_lots")
-# async def seed_parking_lots(row: int, column:int):
-#     parking_controller = ParkingController()
-#     parking_controller.generate_parking_lots(row, column)
-#     parking_controller.update_a_spot_occupied(0, 1, False)
-#     parking_controller.update_a_spot_occupied(2, 0, False)
-#     result = await parking_controller.save_parking_lots_to_mongodb()
-#     return {result.inserted_id}
-    
-    
-    
-    
-# @app.post("/seed_parking_lots")
-# async def seed_parking_lots(
-#     row: int,
-#     column: int,
-#     db_name: str = "test_pakring",
-#     collection_name: str = "parking",
-# ):
-#     parking_controller = ParkingController()
-#     parking_controller.generate_parking_lots(row, column)
-#     result = await parking_controller.save_parking_lots_to_mongodb(
-#         db_name=db_name,
-#         collection_name=collection_name,
-#     )
-#     return {
-#         "generated_count": len(parking_controller.parking_lots),
-#         "inserted_count": result["inserted_count"],
-#         "database": db_name,
-#         "collection": collection_name,
-#     }
-    
-
-# @app.get("/get_all_parking_spots")
-# async def get_all_parking_spots(
-#     limit: int = 1000,
-#     db_name: str = "test_pakring",
-#     collection_name: str = "parking",
-# ):
-#     if limit < 1:
-#         raise HTTPException(status_code=400, detail="limit must be >= 1")
-
-#     try:
-#         db = get_db()
-#         target_collection = db.client[db_name][collection_name]
-#         docs = await target_collection.find({}).limit(limit).to_list(length=limit)
-#         return {
-#             "database": db_name,
-#             "collection": collection_name,
-#             "count": len(docs),
-#             "data": [_serialize_doc(doc) for doc in docs],
-#         }
-#     except Exception as exc:
-#         raise HTTPException(status_code=500, detail=f"Failed to fetch {db_name}.{collection_name}: {exc}")
-
-
-# @app.get("/get_all_parking_lots")
-# async def get_all_parking_lots(
-#     limit: int = 1000,
-#     db_name: str = "test_pakring",
-#     collection_name: str = "parking",
-# ):
-#     return await get_all_parking_spots(
-#         limit=limit,
-#         db_name=db_name,
-#         collection_name=collection_name,
-#     )
-
-
-
 @app.post("/seed_parking_lots_db")
 async def seed_parking_lots_db(
     row: int,
@@ -234,9 +125,6 @@ async def seed_parking_lots_db(
         "collection": collection_name,
     }
     
-    
-
-
 
 @app.get("/get_all_parking_lots_db")
 async def get_all_parking_lots_db(
@@ -280,18 +168,6 @@ async def update_parking_lot_occupancy(
 
         updated_doc = _serialize_doc(updated_doc)
         return updated_doc  # converts ObjectId -> str
-        # print(
-        #     f"Updated lot_id={lot_id} occupancy to is_available={is_available} in {db_name}.{collection_name}"
-        # )
-        # return {
-        #     "success": True,
-        #     "database": db_name,
-        #     "collection": collection_name,
-        #     "lot_id": lot_id,
-        #     "is_available": is_available,
-        #     "is_available": (not is_available),
-        #     "data": _serialize_doc(updated_doc) if updated_doc else None,
-        # }
     except HTTPException:
         raise
     except Exception as exc:
@@ -314,7 +190,6 @@ async def remove_all_parking_lots():
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to delete documents: {exc}")
 
-
 @app.post("/assign_parking_spot")
 async def assign_parking_spot(payload: AssignParkingSpotRequest):
     floor_level = payload.floor_level
@@ -331,9 +206,8 @@ async def assign_parking_spot(payload: AssignParkingSpotRequest):
     print(f"Received request to assign parking spot for floor_level={floor_level}, airline={airline}")
     # parking_lot_assign_engine will be assigning the closest parking spot to the destination
 
-    # now it simply update the 1,1  parking spot to be occuppied
-    # parking_controller.update_a_spot_occupied(1, 1, False)
 
+    # simply return a random parking lot for now, to test the frontend integration with the API
     try:
         db = get_db()
         target_collection = db.client[DB_NAME][COLLECTION_NAME]
@@ -345,19 +219,3 @@ async def assign_parking_spot(payload: AssignParkingSpotRequest):
         return assigned_doc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to assign parking lot: {exc}")
-
-
-
-    # engine = ParkingSpotAssignEngine()
-    # assigned_spot = engine.assign_spot_to_destination(destination_name, flight_type)
-    # if assigned_spot is None:
-    #     raise HTTPException(status_code=404, detail="No available parking spot found for the destination.")
-    # return {
-    #     "assigned_spot": {
-    #         "id": assigned_spot.id,
-    #         "location": assigned_spot.location,
-    #         "zone": assigned_spot.zone,
-    #     },
-    #     "destination": destination_name,
-    #     "flight_type": flight_type,
-    # }

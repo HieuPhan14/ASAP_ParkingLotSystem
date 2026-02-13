@@ -1,4 +1,5 @@
 @startuml
+!pragma layout smetana
 skinparam classAttributeIconSize 0
 
 class ParkingLot {
@@ -34,7 +35,7 @@ class DestinationController {
   +destinations: list[Destination]
   +add_destination(name: str, x: float, y: float, config: dict)
   +get_all_destinations(): list[Destination]
-  +find_destination_by_name(name: str): Destination | str
+  +find_destination_by_name(name: str): Destination or str
   +get_zone_by_destination_name(name: str): str
 }
 
