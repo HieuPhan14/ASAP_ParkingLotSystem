@@ -1,54 +1,51 @@
 classDiagram
-    class Vehicle {
-      +int vehicleId
-      +string plateNumber
-      +string make
-      +string model
-      +string color
-    }
-
     class ParkingLot {
-      +int lotId
-      +string lotName
-      +string zone
-      +int capacity
-      +string status
-      +int availableSpotCount()
-    }
-
-    class ParkingSpot {
-      +int spotId
-      +string spotCode
-      +string spotType
-      +string status
-      +bool isAvailable()
+      +int parking_floor_level
+      +tuple~float,float~ location
+      +str zone
+      +bool is_available
+      +int id
+      +get_lot_location() tuple~float,float~
+      +get_zone() str
+      +parking_lot_id_generator() int
     }
 
     class Destination {
-      +int destinationId
-      +string destinationName
-      +string terminal
+      +str name
+      +float x
+      +float y
+      +dict config
+      +get_location() tuple~float,float~
     }
 
-    class LotDestinationCost {
-      +int lotId
-      +int destinationId
-      +int walkMinutes
-      +int distanceMeters
-      +float pathCost
+    class ParkingController {
+      +list~ParkingLot~ parking_lots
+      +generate_parking_lots(row: int, column: int)
+      +get_available_lots() list~ParkingLot~
+      +display_lots()
+      +update_a_spot_occupied(x: float, y: float, occupied: bool)
+      +display_occupied_lots()
+      +get_parking_lot_by_zone(zone: str) list~ParkingLot~
     }
 
-    class ParkingEvent {
-      +int parkingEventId
-      +datetime parkedAt
-      +datetime leftAt
+    class DestinationController {
+      +list~Destination~ destinations
+      +add_destination(name: str, x: float, y: float, config: dict)
+      +get_all_destinations() list~Destination~
+      +find_destination_by_name(name: str) Destination | str
+      +get_zone_by_destination_name(name: str) str
     }
 
-    ParkingLot "1" --> "1..*" ParkingSpot : contains
-    ParkingLot "1" --> "0..*" LotDestinationCost : has
-    Destination "1" --> "0..*" LotDestinationCost : has
+    class ParkingSpotAssignEngine {
+      +ParkingController parking_controller
+      +DestinationController destination_controller
+      +find_the_closest_parking_lot_to_the_destination(destination_name: str, zone: str) ParkingLot | None
+      +assign_spot_to_destination(destination_name: str, x: float, y: float)
+    }
 
-    Vehicle "1" --> "0..*" ParkingEvent : creates
-    ParkingLot "1" --> "0..*" ParkingEvent : occurs_at
-    ParkingSpot "1" --> "0..*" ParkingEvent : uses
-    Destination "1" --> "0..*" ParkingEvent : for
+    ParkingController "1" *-- "0..*" ParkingLot : manages
+    DestinationController "1" *-- "0..*" Destination : manages
+    ParkingSpotAssignEngine --> ParkingController : uses
+    ParkingSpotAssignEngine --> DestinationController : uses
+    ParkingSpotAssignEngine ..> ParkingLot : selects/assigns
+    ParkingSpotAssignEngine ..> Destination : queries

@@ -1,5 +1,11 @@
-from destination import Destination
+from pathlib import Path
+import sys
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+BACKEND_DIR = PROJECT_ROOT / "backend"
+sys.path.insert(0, str(BACKEND_DIR))
+
+from destination import Destination
 class DestinationController:
     def __init__(self):
         self.destinations = []
@@ -15,6 +21,12 @@ class DestinationController:
         for destination in self.destinations:
             if destination.name == name:
                 return destination
+        return "Not Found"
+    
+    def get_zone_by_destination_name(self, name:str):
+        destination = self.find_destination_by_name(name)
+        if destination != "Not Found":
+            return destination.config.get("zone", "Zone not specified")
         return "Not Found"
     
     

@@ -1,0 +1,6 @@
+fastapi
+motor>=3.5,<4
+python-dotenv
+pymongo[srv]>=4.6,<5
+certifi
+uvicorn
