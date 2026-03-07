@@ -1,0 +1,18 @@
+@startuml
+' ParkingLot lifecycle (available/occupied)
+
+title ParkingLot State Diagram
+
+state "Available" as Available
+state "Occupied" as Occupied
+
+[*] --> Available : generate parking lots
+
+Available --> Occupied : assign spot
+Available --> Occupied : mark occupied
+Available --> Available : not available\nfind another spot
+
+Occupied --> Available : mark available\n(parking spot released)
+Occupied --> Occupied : attempt to assign spot\n(no available spot, retry find available)
+
+@enduml

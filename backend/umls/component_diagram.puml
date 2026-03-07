@@ -1,0 +1,81 @@
+' @startuml
+' ' Component diagram for ASAP ParkingLotSystem backend (ports/interfaces style)
+
+' title Backend Component Diagram
+' left to right direction
+
+' skinparam componentStyle rectangle
+' skinparam packageStyle rectangle
+' skinparam shadowing false
+
+' package "backend" {
+'   component "ParkingSpotAssignEngine" as AssignEngine
+
+'   package "controller" {
+'     component "ParkingController" as ParkingController
+'     component "DestinationController" as DestinationController
+'   }
+
+'   package "class" {
+'     component "ParkingLot" as ParkingLot
+'     component "Destination" as Destination
+'   }
+
+'   package "app" {
+'     component "db" as Db
+'     component "main" as Main
+'   }
+' }
+
+' ' Provided interfaces (left side)
+' interface "AvailableLots" as IAvailableLots
+' interface "DestinationInfo" as IDestinationInfo
+' interface "ParkingLotData" as IParkingLotData
+' interface "DestinationData" as IDestinationData
+' interface "ParkingLotStore" as IParkingLotStore
+
+' ParkingController -() IAvailableLots
+' DestinationController -() IDestinationInfo
+' ParkingLot -() IParkingLotData
+' Destination -() IDestinationData
+
+' ParkingController -() IParkingLotStore
+' Db -() IParkingLotStore
+
+' AssignEngine --> ParkingController : get available lots
+' AssignEngine --> DestinationController : find destination
+
+' Main --> ParkingController : create/use
+' Main --> DestinationController : create/use
+
+' ParkingController --> ParkingLot : create/update
+' DestinationController --> Destination : create/read
+' ParkingController --> Db : save parking lots
+
+' @enduml
+
+@startuml
+title Parking Assignment - Component Diagram
+skinparam componentStyle rectangle
+
+' External provided/required interfaces
+interface "State\n(parking-assign request)" as IState
+() "assigned_parking_spot" as PAssigned
+
+' Big component boundary
+component "parking_assignment" as ParkingAssignment {
+
+  component "parking_assign_engine" as Engine
+  component "parking_controller" as ParkingCtrl
+  component "airline_controller" as AirlineCtrl
+
+  Engine ..> ParkingCtrl : uses
+  Engine ..> AirlineCtrl : uses
+}
+
+' Request comes in
+IState --> Engine : parking-assign request
+
+' Port at the end of parking_assignment (output)
+ParkingAssignment --> PAssigned : output
+@enduml
