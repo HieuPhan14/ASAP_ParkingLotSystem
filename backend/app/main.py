@@ -61,71 +61,7 @@ class AssignParkingSpotRequest(BaseModel):
     ariline: Optional[str] = None
     airline: Optional[str] = None
 
-
-@app.get("/sample-analytics")
-async def get_sample_analytics_data(limit_per_collection: int = 100):
-    if limit_per_collection < 1:
-        raise HTTPException(status_code=400, detail="limit_per_collection must be >= 1")
-
-    try:
-        db = get_db()
-        target_db = db.client["sample_analytics"]
-        collections = await target_db.list_collection_names()
-
-        payload = {}
-        for name in collections:
-            docs = await target_db[name].find({}).limit(limit_per_collection).to_list(length=limit_per_collection)
-            payload[name] = [_serialize_doc(doc) for doc in docs]
-
-        return {
-            "database": "sample_analytics",
-            "collections": collections,
-            "limit_per_collection": limit_per_collection,
-            "data": payload,
-        }
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Failed to fetch sample_analytics: {exc}")
-
-
-@app.get("/sample-analytics/{collection_name}")
-async def get_sample_analytics_collection(collection_name: str, limit: int = 200):
-    if limit < 1:
-        raise HTTPException(status_code=400, detail="limit must be >= 1")
-
-    try:
-        db = get_db()
-        target_db = db.client["sample_analytics"]
-        docs = await target_db[collection_name].find({}).limit(limit).to_list(length=limit)
-        return {
-            "database": "sample_analytics",
-            "collection": collection_name,
-            "count": len(docs),
-            "data": [_serialize_doc(doc) for doc in docs],
-        }
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Failed to fetch sample_analytics.{collection_name}: {exc}")
-
-@app.post("/seed_parking_lots_db")
-async def seed_parking_lots_db(
-    row: int,
-    column: int,
-    db_name: str = "parkingLotDB",
-    collection_name: str = "parking_lots",
-):
-    parking_controller = ParkingController()
-    parking_controller.generate_parking_lots(row, column)
-    result = await parking_controller.save_parking_lots_to_mongodb(
-        db_name=db_name,
-        collection_name=collection_name,
-    )
-    return {
-        "generated_count": len(parking_controller.parking_lots),
-        "inserted_count": result["inserted_count"],
-        "database": db_name,
-        "collection": collection_name,
-    }
-    
-
+ 
 @app.get("/get_all_parking_lots_db")
 async def get_all_parking_lots_db(
     limit: int = 1000):
