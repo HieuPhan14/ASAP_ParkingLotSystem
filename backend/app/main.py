@@ -14,7 +14,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from controller.parking_controller import ParkingController
-from backend.controller.airline_controller import AirlineController
+from controller.airline_controller import AirlineController
 from parking_spot_assign_engine import ParkingSpotAssignEngine
 from .db import get_db
 
@@ -139,23 +139,18 @@ async def assign_parking_spot(payload: AssignParkingSpotRequest):
     parking_assing_engine = ParkingSpotAssignEngine()
     
     print(f"Received request to assign parking spot for floor_level={floor_level}, airline={airline}")
+    assigned_parking_lot = parking_assing_engine.assign_spot_to_destination(airline, floor_level)
+    if assigned_parking_lot:
+        print(f"Assigned parking lot: ID {assigned_parking_lot.id}, Location {assigned_parking_lot.get_lot_location()}")
+        return {
+            "success": True,
+            "assigned_parking_lot": {
+                "id": assigned_parking_lot.id,
+                "location": assigned_parking_lot.get_lot_location(),
+                "zone": assigned_parking_lot.zone,
+            },
+        }
+    else:
+        print("No available parking spot found for the destination.")
+        raise HTTPException(status_code=404, detail="No available parking spot found for the destination.")
     
-    parking_assing_engine.find_the_closest_parking_lot_to_the_destination(airline, floor_level)
-    
-    
-
-    # print(f"Received request to assign parking spot for floor_level={floor_level}, airline={airline}")
-
-
-    # simply return a random parking lot for now, to test the frontend integration with the API
-    try:
-        db = get_db()
-        target_collection = db.client[DB_NAME][COLLECTION_NAME]
-        assigned_parking_lot = await target_collection.aggregate([
-            {"$sample": {"size": 1}}]).to_list(length=1)
-        assigned_doc = (
-            _serialize_doc(assigned_parking_lot[0]) if assigned_parking_lot else None
-        )
-        return assigned_doc
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Failed to assign parking lot: {exc}")
