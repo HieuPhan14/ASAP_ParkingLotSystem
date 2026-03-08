@@ -14,7 +14,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from controller.parking_controller import ParkingController
-from controller.destination_controller import DestinationController
+from backend.controller.airline_controller import AirlineController
 from parking_spot_assign_engine import ParkingSpotAssignEngine
 from .db import get_db
 
@@ -136,11 +136,15 @@ async def assign_parking_spot(payload: AssignParkingSpotRequest):
             detail="Missing airline. Provide 'ariline' (frontend) or 'airline'.",
         )
 
-    parking_controller = ParkingController()
-    destination_controller = DestinationController()
-
+    parking_assing_engine = ParkingSpotAssignEngine()
+    
     print(f"Received request to assign parking spot for floor_level={floor_level}, airline={airline}")
-    # parking_lot_assign_engine will be assigning the closest parking spot to the destination
+    
+    parking_assing_engine.find_the_closest_parking_lot_to_the_destination(airline, floor_level)
+    
+    
+
+    # print(f"Received request to assign parking spot for floor_level={floor_level}, airline={airline}")
 
 
     # simply return a random parking lot for now, to test the frontend integration with the API
