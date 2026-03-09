@@ -5,7 +5,10 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  watch: {
-      usePolling: true,
-    }
+  server:{
+    host: true,
+    watch: {
+        usePolling: true,
+      }
+  }
 })
