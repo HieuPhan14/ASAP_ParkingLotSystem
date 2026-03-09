@@ -1,11 +1,16 @@
 from pathlib import Path
 import sys
+from bson import ObjectId
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = PROJECT_ROOT / "backend"
 sys.path.insert(0, str(BACKEND_DIR))
 
 from parking_lot import ParkingLot
+
+
+def _serialize_doc(doc: dict) -> dict:
+    return {k: str(v) if isinstance(v, ObjectId) else v for k, v in doc.items()}
 
 
 class ParkingController:
@@ -22,13 +27,13 @@ class ParkingController:
     def get_available_lots(self):
         # Return only available parking lots
         return [lot for lot in self.parking_lots if lot.is_available]
-    
+
     def display_lots(self):
         # showing all parking lots with their status
         for lot in self.parking_lots:
             status = "Available" if lot.is_available else "Occupied"
             print(f"parking lot id: {lot.id},floor level: {lot.parking_floor_level}, Location: {lot.location}, Status: {status}, Zone: {lot.zone}")
-    
+
     def update_a_spot_occupied(self, x: float, y: float, occupied: bool):
         # Update a specific parking lot's availability
         for lot in self.parking_lots:
@@ -38,23 +43,23 @@ class ParkingController:
 
         print("Parking lot not found.")
         return
-                
-    
+
+
     def display_occupied_lots(self):
         # showing only occupied parking lots
         for lot in self.parking_lots:
             if lot.is_available == False:
                 print("Occupied Lot:", lot.location)
-                
-    
+
+
     def get_parking_lot_by_zone(self, zone: str):
         # Return parking lots in a specific zone
         return [lot for lot in self.parking_lots if lot.zone == zone]
-    
+
     def get_current_parking_lots(self):
         return self.parking_lots
-    
-    
+
+
     @staticmethod
     def lot_to_doc(lot: ParkingLot):
         return {
@@ -82,9 +87,69 @@ class ParkingController:
             return {"inserted_count": 0}
         result = await target_collection.insert_many(docs_to_add)
         return {"inserted_count": len(result.inserted_ids)}
-            
-    
-    
+
+    async def load_parking_lots_from_db(self, db_name: str, collection_name: str):
+        from app.db import get_db
+
+        db = get_db()
+        target_collection = db.client[db_name][collection_name]
+        docs = await target_collection.find({}).to_list(length=None)
+        self.parking_lots = []
+        for doc in docs:
+            lot = ParkingLot(
+                doc["parking_floor_level"],
+                doc["location"]["x"],
+                doc["location"]["y"],
+                doc["zone"],
+                doc["is_available"],
+            )
+            self.parking_lots.append(lot)
+
+    async def get_all_parking_lots(
+        self,
+        db_name: str,
+        collection_name: str,
+        limit: int = 1000,
+    ):
+        from app.db import get_db
+
+        db = get_db()
+        target_collection = db.client[db_name][collection_name]
+        docs = await target_collection.find({}).limit(limit).to_list(length=limit)
+        return [_serialize_doc(doc) for doc in docs]
+
+    async def update_lot_availability(
+        self,
+        db_name: str,
+        collection_name: str,
+        lot_id: int,
+        is_available: bool,
+    ):
+        from app.db import get_db
+
+        db = get_db()
+        target_collection = db.client[db_name][collection_name]
+        result = await target_collection.update_one(
+            {"lot_id": lot_id},
+            {"$set": {"is_available": is_available}},
+        )
+        if result.matched_count == 0:
+            return None
+        updated_doc = await target_collection.find_one({"lot_id": lot_id})
+        return _serialize_doc(updated_doc) if updated_doc else None
+
+    async def delete_all_parking_lots(
+        self,
+        db_name: str,
+        collection_name: str,
+    ):
+        from app.db import get_db
+
+        db = get_db()
+        target_collection = db.client[db_name][collection_name]
+        result = await target_collection.delete_many({})
+        return {"deleted_count": result.deleted_count}
+
 
 if __name__ == "__main__":
     controller = ParkingController()
@@ -98,4 +163,3 @@ if __name__ == "__main__":
     controller.display_occupied_lots()
     print("After updating 2 lots to occupied:")
     print(f"Total Available Lots: {len(controller.get_available_lots())}")
- 
