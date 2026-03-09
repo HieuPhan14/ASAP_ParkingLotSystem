@@ -10,14 +10,14 @@ services:
 
   mapui:
     build:
-      context: ./mapUI
+      context: ./frontend/mapUI
       dockerfile: Dockerfile
     ports:
       - "5173:5173"
 
   driverui:
     build:
-      context: ./driverUI
+      context: ./frontend/driverUI
       dockerfile: Dockerfile
     ports:
       - "5174:5174"
