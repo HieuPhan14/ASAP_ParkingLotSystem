@@ -8,6 +8,8 @@ class ParkingSpotAssignEngine:
         self.airline_controller = AirlineController()
 
     def find_the_closest_parking_lot_to_the_destination(self, destination_name: str, floor_level: int):
+        #floor level is currently not being used
+        #but later it will be considered 
         airline = self.airline_controller.find_airline_by_name(destination_name)
         if airline == "Not Found":
             print("Airline not found.")
@@ -47,6 +49,8 @@ class ParkingSpotAssignEngine:
         airline_collection_name: str,
         parking_collection_name: str,
     ):
+        # load the airlines and parking lots from the database to local list to ensure 
+        # we have the latest data before making an assignment
         await self.airline_controller.load_airlines_from_db(db_name, airline_collection_name)
         await self.parking_controller.load_parking_lots_from_db(db_name, parking_collection_name)
 

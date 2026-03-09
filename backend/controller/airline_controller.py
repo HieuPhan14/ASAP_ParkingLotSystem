@@ -20,6 +20,8 @@ class AirlineController:
         ("Lufthansa", 0, 13, "B"),
         ("Delta", 0, 7, "C"),
         ("JAL", 0, 16, "C"),
+        ("Korean", 0, 19, "A"),
+        ("korean", 0, 22, "A"),
     )
 
     def __init__(self):
