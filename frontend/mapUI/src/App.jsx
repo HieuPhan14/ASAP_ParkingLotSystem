@@ -14,8 +14,8 @@ const App = () => {
     };
     fetchMaps();
 
-    const interval = setInterval(fetchMaps, 1000);
-    return () => clearInterval(interval);
+    // const interval = setInterval(fetchMaps, 1000);
+    // return () => clearInterval(interval);
   }, []);
 
   const parkingLots = maps.map((lot) => <Map lotInfo={lot} key={lot.lot_id}/>)

@@ -9,8 +9,8 @@ const Modal = (props) => {
     const { floor } = props;
 
     return <div>
-        <div className="flex justify-center items-center bg-neutral-800/80 backdrop-blur-sm  rounded-lg fixed top-0 w-full h-full">
-            <form className="flex flex-col justify-around bg-amber-100 items-center w-96 h-96 rounded-lg shadow-xl"
+        <div className="z-20 flex justify-center items-center bg-black/60 backdrop-blur-sm fixed top-0 w-full h-full">
+            <form className="flex flex-col justify-around bg-white/10 backdrop-blur-2xl items-center w-96 h-96 rounded-2xl shadow-2xl border border-white/20"
                 // onSubmit = {async(e) => {
                 //     e.preventDefault();
                 //     await parkingService.sendFlightData(floor, airline);
@@ -25,22 +25,25 @@ const Modal = (props) => {
                 }
             >
                 <div className="flex flex-col">
-                    <label htmlFor="flightType">Pick the flight you go</label>
+                    <label htmlFor="flightType"
+                        className="text-white text-sm tracking-[3px] mb-2"
+                    >
+                        CHOOSE YOUR AIRLINE</label>
                     <select
                         id = "flightType"
-                        className="bg-slate-100 mt-3"
+                        className="bg-white/10 border border-white/20 text-white rounded-lg px-4 py-2 mt-3 tracking-widest cursor-pointer"
                         value={airline}
                         onChange = {(e) => setAirline(e.target.value)}
                     >
-                        <option value="korean">Korean</option>
-                        <option value="iran">Iran</option>
-                        <option value="vietnam">Vietnam</option>
+                        <option className="bg-slate-800 text-white" value="korean">Korean</option>
+                        <option className="bg-slate-800 text-white" value="iran">Iran</option>
+                        <option className="bg-slate-800 text-white" value="vietnam">Vietnam</option>
                     </select>
                 </div>
                     <button
-                    className="border border-black p-2 bg-amber-500"
+                    className="border border-white/30 rounded-full px-10 py-3 text-white tracking-[4px] text-sm bg-white/10 hover:bg-white/20 hover:border-sky-400 transition-all duration-500"
                     type="submit"
-                    >Submit</button>
+                    >SUBMIT</button>
 
             </form>
 
