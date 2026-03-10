@@ -44,6 +44,49 @@ class AssignParkingSpotRequest(BaseModel):
     airline: Optional[str] = None
 
 
+class GenerateParkingLotsRequest(BaseModel):
+    rows: int = 5
+    columns: int = 5
+    floors: int = 2
+    replace_existing: bool = True
+
+
+@app.post("/generate_parking_lots")
+async def generate_parking_lots(payload: Optional[GenerateParkingLotsRequest] = None):
+    if payload is None:
+        payload = GenerateParkingLotsRequest()
+    if payload.rows < 1 or payload.columns < 1 or payload.floors < 1:
+        raise HTTPException(status_code=400, detail="rows, columns, and floors must all be >= 1")
+    try:
+        controller = ParkingController()
+        if payload.replace_existing:
+            await controller.delete_all_parking_lots(DB_NAME, COLLECTION_NAME)
+        controller.generate_parking_lots_multi_floor(payload.rows, payload.columns, payload.floors)
+        result = await controller.save_parking_lots_to_mongodb(DB_NAME, COLLECTION_NAME)
+        lots_summary = [
+            {
+                "lot_id": lot.id,
+                "floor": lot.parking_floor_level,
+                "location": {"x": lot.location[0], "y": lot.location[1]},
+                "zone": lot.zone,
+                "is_available": lot.is_available,
+            }
+            for lot in controller.get_current_parking_lots()
+        ]
+        return {
+            "success": True,
+            "inserted_count": result["inserted_count"],
+            "rows": payload.rows,
+            "columns": payload.columns,
+            "floors": payload.floors,
+            "database": DB_NAME,
+            "collection": COLLECTION_NAME,
+            "parking_lots": lots_summary,
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to generate parking lots: {exc}")
+
+
 @app.get("/get_all_parking_lots_db")
 async def get_all_parking_lots_db(limit: int = 1000):
     if limit < 1:

@@ -11,9 +11,42 @@ ex: Korean Air: "A", Air Canada: "B", Air Canada: "C", ...
 after receieving the information from the kiosk (frontend), the backend extracts floor level
 (2: arriaval, 3:departure) and airline 
 
+zone already points out the closest possible parking spots
+what I have to do: 
+A1 A2 A3 B1 B2
+C1 C2 C3 D1 E1
+E2 E3 F1 F2 F3
+G1 G2 G3 G4 G5
+H1 H2 H3 H4 H5
+
 based on the floor level and airline:
 engine starts with all availalbe spots -> filter parking spots assinged for the airline zone -> 
+find the closest terminal exits 
 assign the smallest row_index (closest to the walkway to terminal)
+
+algorithm:
+restirctions:
+connecting_points must be assigned before 
+(
+Korean Air uses CP (2,4), 
+Air Canada uses CP (2,9),
+Air France uses CP (2, 11)
+)
+
+parking_lots <=> connecting_points <=> airlines
+first parking_lots and connecting_point:
+calculate the distance between the parking lot and the connecting points
+
+connecting_points and airlines:
+calculate the distance between the connectin_points and airlines 
+
+connecting_points = bottle necks 
+better load distribution 
+
+why is this better?
+adding more CPs and airlines do not lower the performance a lot
+
+
 
 time complexity: 
 Airline -> Zone look up: O(1), hash map look up

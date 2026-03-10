@@ -24,6 +24,19 @@ class ParkingController:
                 lot = ParkingLot(2, x, y, "A", True)
                 self.parking_lots.append(lot)
 
+    def generate_parking_lots_multi_floor(self, rows: int, columns: int, floors: int):
+        # Generate parking lots across multiple floors with sequential zone assignment.
+        # Every 3 spots (in row-major order) share the same zone letter, reset per floor.
+        self.parking_lots = []
+        for floor in range(1, floors + 1):
+            lot_count = 0
+            for x in range(rows):
+                for y in range(columns):
+                    zone = chr(ord("A") + lot_count // 3)
+                    lot = ParkingLot(floor, x, y, zone, True)
+                    self.parking_lots.append(lot)
+                    lot_count += 1
+
     def get_available_lots(self):
         # Return only available parking lots
         return [lot for lot in self.parking_lots if lot.is_available]
