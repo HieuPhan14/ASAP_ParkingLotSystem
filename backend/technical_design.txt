@@ -11,6 +11,28 @@ ex: Korean Air: "A", Air Canada: "B", Air Canada: "C", ...
 after receieving the information from the kiosk (frontend), the backend extracts floor level
 (2: arriaval, 3:departure) and airline 
 
+Algorithm:
+fronted will be sending floor level and the airline
+each parking spot has its level, x,y
+find the minimum distnace between the parking spot and the gate
+so each parking spot has its distance to each gate 
+for example
+parking_lot1 will have list of distance to each gate
+gateA: 2.5, gateB: 4.1 something likes this 
+then find the avaialble parking spot that has the minimum distance to the gate that has airline 
+
+
+
+connecting points = gate
+Gate A (level:3, x: 2, y: 8): [Korean Air, Air France]
+Gate B (level 3, x: 4, y: 9): [Air Canada, Air China]
+Gate C (level 3, x: 8, y: 2): [Delta]
+
+
+
+
+
+
 zone already points out the closest possible parking spots
 what I have to do: 
 A1 A2 A3 B1 B2

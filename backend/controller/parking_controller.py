@@ -18,60 +18,43 @@ class ParkingController:
         self.parking_lots = []
 
     def generate_parking_lots(self, row: int, column: int):
-        # Generate parking lots in a 2d grid
+        # Generate parking lots in a 2d grid on floor 1
         for x in range(row):
             for y in range(column):
-                lot = ParkingLot(2, x, y, "A", True)
+                lot = ParkingLot(1, x, y, True)
                 self.parking_lots.append(lot)
 
     def generate_parking_lots_multi_floor(self, rows: int, columns: int, floors: int):
-        # Generate parking lots across multiple floors with sequential zone assignment.
-        # Every 3 spots (in row-major order) share the same zone letter, reset per floor.
+        # Generate parking lots across multiple floors
         self.parking_lots = []
         for floor in range(1, floors + 1):
-            lot_count = 0
             for x in range(rows):
                 for y in range(columns):
-                    zone = chr(ord("A") + lot_count // 3)
-                    lot = ParkingLot(floor, x, y, zone, True)
+                    lot = ParkingLot(floor, x, y, True)
                     self.parking_lots.append(lot)
-                    lot_count += 1
 
     def get_available_lots(self):
-        # Return only available parking lots
         return [lot for lot in self.parking_lots if lot.is_available]
 
     def display_lots(self):
-        # showing all parking lots with their status
         for lot in self.parking_lots:
             status = "Available" if lot.is_available else "Occupied"
-            print(f"parking lot id: {lot.id},floor level: {lot.parking_floor_level}, Location: {lot.location}, Status: {status}, Zone: {lot.zone}")
+            print(f"parking lot id: {lot.id}, floor level: {lot.parking_floor_level}, Location: {lot.location}, Status: {status}")
 
     def update_a_spot_occupied(self, x: float, y: float, occupied: bool):
-        # Update a specific parking lot's availability
         for lot in self.parking_lots:
             if lot.location == (x, y):
                 lot.is_available = occupied
                 return
-
         print("Parking lot not found.")
-        return
-
 
     def display_occupied_lots(self):
-        # showing only occupied parking lots
         for lot in self.parking_lots:
-            if lot.is_available == False:
+            if not lot.is_available:
                 print("Occupied Lot:", lot.location)
-
-
-    def get_parking_lot_by_zone(self, zone: str):
-        # Return parking lots in a specific zone
-        return [lot for lot in self.parking_lots if lot.zone == zone]
 
     def get_current_parking_lots(self):
         return self.parking_lots
-
 
     @staticmethod
     def lot_to_doc(lot: ParkingLot):
@@ -82,7 +65,6 @@ class ParkingController:
                 "x": lot.location[0],
                 "y": lot.location[1],
             },
-            "zone": lot.zone,
             "is_available": lot.is_available,
         }
 
@@ -113,7 +95,6 @@ class ParkingController:
                 doc["parking_floor_level"],
                 doc["location"]["x"],
                 doc["location"]["y"],
-                doc["zone"],
                 doc["is_available"],
             )
             self.parking_lots.append(lot)
@@ -169,7 +150,6 @@ if __name__ == "__main__":
     controller.generate_parking_lots(3, 3)
     available_lots = controller.get_available_lots()
     print(f"Total Available Lots: {len(available_lots)}")
-    # controller.display_lots()
     controller.update_a_spot_occupied(1, 1, False)
     controller.update_a_spot_occupied(1, 2, False)
     controller.display_lots()

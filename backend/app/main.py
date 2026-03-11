@@ -14,12 +14,14 @@ if str(BACKEND_DIR) not in sys.path:
 
 from controller.parking_controller import ParkingController
 from controller.airline_controller import AirlineController
+from controller.gate_controller import GateController
 from parking_spot_assign_engine import ParkingSpotAssignEngine
 
 load_dotenv()
 DB_NAME = os.getenv("DB_NAME") or "parkingLotDB"
 COLLECTION_NAME = os.getenv("COLLECTION_NAME") or "parkingLotCollection"
 AIRLINE_COLLECTION_NAME = os.getenv("AIRLINE_COLLECTION_NAME") or "airlines"
+GATE_COLLECTION_NAME = os.getenv("GATE_COLLECTION_NAME") or "gates"
 
 app = FastAPI(title="Smart Parking API")
 
@@ -32,6 +34,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 @app.get("/")
 def health_check():
@@ -68,7 +71,6 @@ async def generate_parking_lots(payload: Optional[GenerateParkingLotsRequest] = 
                 "lot_id": lot.id,
                 "floor": lot.parking_floor_level,
                 "location": {"x": lot.location[0], "y": lot.location[1]},
-                "zone": lot.zone,
                 "is_available": lot.is_available,
             }
             for lot in controller.get_current_parking_lots()
@@ -137,11 +139,10 @@ async def assign_parking_spot(payload: AssignParkingSpotRequest):
             detail="Missing airline. Provide 'ariline' (frontend) or 'airline'.",
         )
 
-    parking_assing_engine = ParkingSpotAssignEngine()
-
+    engine = ParkingSpotAssignEngine()
     print(f"Received request to assign parking spot for floor_level={floor_level}, airline={airline}")
-    assigned_parking_lot = await parking_assing_engine.assign_spot_to_destination(
-        airline, floor_level, DB_NAME, AIRLINE_COLLECTION_NAME, COLLECTION_NAME
+    assigned_parking_lot = await engine.assign_spot_to_destination(
+        airline, floor_level, DB_NAME, AIRLINE_COLLECTION_NAME, GATE_COLLECTION_NAME, COLLECTION_NAME
     )
     if assigned_parking_lot:
         print(f"Assigned parking lot: ID {assigned_parking_lot.id}, Location {assigned_parking_lot.get_lot_location()}")
@@ -150,11 +151,10 @@ async def assign_parking_spot(payload: AssignParkingSpotRequest):
             "assigned_parking_lot": {
                 "id": assigned_parking_lot.id,
                 "location": assigned_parking_lot.get_lot_location(),
-                "zone": assigned_parking_lot.zone,
             },
         }
     else:
-        print("No available parking spot found for the destination-main.")
+        print("No available parking spot found.")
         raise HTTPException(status_code=404, detail="No available parking spot found for the destination.")
 
 
@@ -179,6 +179,20 @@ async def generate_airlines():
         raise HTTPException(status_code=500, detail=f"Failed to generate airlines: {exc}") from exc
 
 
+@app.delete("/remove_all_airlines")
+async def remove_all_airlines():
+    try:
+        result = await AirlineController().delete_all_airlines(DB_NAME, AIRLINE_COLLECTION_NAME)
+        return {
+            "success": True,
+            "deleted_count": result["deleted_count"],
+            "database": DB_NAME,
+            "collection": AIRLINE_COLLECTION_NAME,
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to delete airlines: {exc}")
+
+
 @app.get("/get_all_airlines_db")
 async def get_all_airlines_db(limit: int = 1000):
     if limit < 1:
@@ -187,3 +201,34 @@ async def get_all_airlines_db(limit: int = 1000):
         return await AirlineController().get_all_airlines(DB_NAME, AIRLINE_COLLECTION_NAME, limit)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to fetch {DB_NAME}.{AIRLINE_COLLECTION_NAME}: {exc}")
+
+
+@app.post("/generate_gates")
+async def generate_gates():
+    try:
+        result = await GateController().generate_gates(
+            db_name=DB_NAME,
+            collection_name=GATE_COLLECTION_NAME,
+            replace_existing=True,
+        )
+        return {
+            "success": True,
+            "message": "Gates generated successfully",
+            "database": DB_NAME,
+            "collection": GATE_COLLECTION_NAME,
+            "inserted_count": result["inserted_count"],
+            "deleted_count": result["deleted_count"],
+            "gates": result["gates"],
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to generate gates: {exc}") from exc
+
+
+@app.get("/get_all_gates_db")
+async def get_all_gates_db(limit: int = 1000):
+    if limit < 1:
+        raise HTTPException(status_code=400, detail="limit must be >= 1")
+    try:
+        return await GateController().get_all_gates(DB_NAME, GATE_COLLECTION_NAME, limit)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch {DB_NAME}.{GATE_COLLECTION_NAME}: {exc}")
