@@ -35,9 +35,9 @@ const Modal = (props) => {
                         value={airline}
                         onChange = {(e) => setAirline(e.target.value)}
                     >
-                        <option className="bg-slate-800 text-white" value="korean">Korean</option>
-                        <option className="bg-slate-800 text-white" value="iran">Iran</option>
-                        <option className="bg-slate-800 text-white" value="vietnam">Vietnam</option>
+                        <option className="bg-slate-800 text-white" value="Korean Air">Korean</option>
+                        <option className="bg-slate-800 text-white" value="Iran Air">Iran</option>
+                        <option className="bg-slate-800 text-white" value="Vietnam Air">Vietnam</option>
                     </select>
                 </div>
                     <button
