@@ -31,7 +31,7 @@ const App = () => {
       </div>
 
       <div className="mt-4 text-white/50 text-xs tracking-[4px]">
-        FLOOR LEVEL {maps[0].parking_floor_level}
+        {maps.length > 0 && `FLOOR LEVEL ${maps[0].parking_floor_level}`}
       </div>
     </div>
   )
