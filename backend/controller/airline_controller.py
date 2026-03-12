@@ -22,6 +22,8 @@ class AirlineController:
         ("Lufthansa", "B"),
         ("Delta", "C"),
         ("JAL", "C"),
+        ("Canadian North", "D"),
+        ("Alaska Airlines", "D"),
     )
 
     def __init__(self):

@@ -14,8 +14,8 @@ const App = () => {
     };
     fetchMaps();
 
-    // const interval = setInterval(fetchMaps, 1000);
-    // return () => clearInterval(interval);
+    const interval = setInterval(fetchMaps, 1000);
+    return () => clearInterval(interval);
   }, []);
 
   const parkingLots = maps.map((lot) => <Map lotInfo={lot} key={lot.lot_id}/>)
@@ -30,10 +30,10 @@ const App = () => {
         <div className="border border-red-400 flex flex-wrap border border-white/20 w-[377px]">
           {parkingLots}
         </div>
-
+{/* 
         <div className="mt-4 text-white/50 text-xs tracking-[4px]">
           {maps.length > 0 && `FLOOR LEVEL ${maps[0].parking_floor_level}`}
-        </div>
+        </div> */}
       </div>
     </div>
   )
