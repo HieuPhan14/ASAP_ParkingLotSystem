@@ -127,6 +127,21 @@ async def remove_all_parking_lots():
         }
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to delete documents: {exc}")
+    
+
+@app.post("/update_all_parking_lots_availability")
+async def update_all_parking_lots_availability(is_available: bool):
+    try:
+        result = await ParkingController().update_all_lots_availability(DB_NAME, COLLECTION_NAME, is_available)
+        return {
+            "success": True,
+            "updated_count": result["updated_count"],
+            "new_availability": is_available,
+            "database": DB_NAME,
+            "collection": COLLECTION_NAME,
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to update availability for all parking lots: {exc}")
 
 
 @app.post("/assign_parking_spot")

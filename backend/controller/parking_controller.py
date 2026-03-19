@@ -143,6 +143,22 @@ class ParkingController:
         target_collection = db.client[db_name][collection_name]
         result = await target_collection.delete_many({})
         return {"deleted_count": result.deleted_count}
+    
+    async def update_all_parking_lots_availability(
+        self,
+        db_name: str,
+        collection_name: str,
+        is_available: bool,
+    ):
+        from app.db import get_db
+
+        db = get_db()
+        target_collection = db.client[db_name][collection_name]
+        result = await target_collection.update_many(
+            {},
+            {"$set": {"is_available": is_available}},
+        )
+        return {"matched_count": result.matched_count, "modified_count": result.modified_count}
 
 
 if __name__ == "__main__":

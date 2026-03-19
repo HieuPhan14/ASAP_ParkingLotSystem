@@ -60,11 +60,42 @@ class ParkingSpotAssignEngine:
 
 if __name__ == "__main__":
     engine = ParkingSpotAssignEngine()
+
+    # Seed parking lots: 5x5 grid, 2 floors
     engine.parking_controller.generate_parking_lots_multi_floor(5, 5, 2)
+
+    # Seed all 4 gates: (gate_id, level, x, y)
+    engine.gate_controller.add_gate("A", 1, 2, 8)
+    engine.gate_controller.add_gate("B", 1, 0, 2)
+    engine.gate_controller.add_gate("C", 1, 4, 2)
+    engine.gate_controller.add_gate("D", 1, 6, 5)
+
+    # Seed all 8 airlines with their gate assignments
     engine.airline_controller.add_airline("Korean Air", "A")
-    engine.gate_controller.add_gate("A", 3, 2, 8)
-    closest_lot = engine.find_closest_parking_lot("Korean Air", 1)
-    if closest_lot:
-        print(f"Closest parking lot: ID {closest_lot.id}, Location {closest_lot.location}")
-    else:
-        print("No parking lot found.")
+    engine.airline_controller.add_airline("United", "A")
+    engine.airline_controller.add_airline("Air Canada", "B")
+    engine.airline_controller.add_airline("Lufthansa", "B")
+    engine.airline_controller.add_airline("Delta", "C")
+    engine.airline_controller.add_airline("JAL", "C")
+    engine.airline_controller.add_airline("Canadian North", "D")
+    engine.airline_controller.add_airline("Alaska Airlines", "D")
+
+    # Test one airline per gate on floor 1
+    test_cases = [
+        ("Korean Air", 1),
+        ("Air Canada", 1),
+        ("Delta", 1),
+        ("Canadian North", 1),
+    ]
+    for airline_name, floor in test_cases:
+        closest_lot = engine.find_closest_parking_lot(airline_name, floor)
+        if closest_lot:
+            gate_id = engine.airline_controller.get_gate_id_by_airline_name(airline_name)
+            gate = engine.gate_controller.find_gate_by_id(gate_id) if gate_id else None
+            gate_info = f"({gate.x},{gate.y})" if gate else "unknown"
+            print(
+                f"{airline_name} → Gate {gate_id} {gate_info} | "
+                f"Closest lot: ID {closest_lot.id}, Location {closest_lot.location}"
+            )
+        else:
+            print(f"No parking lot found for {airline_name} on floor {floor}.")

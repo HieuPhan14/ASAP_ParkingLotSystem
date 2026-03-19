@@ -16,10 +16,10 @@ def _serialize_doc(doc: dict) -> dict:
 
 class GateController:
     DEFAULT_GATES = (
-        ("A", 1, 2, 8),
-        ("B", 1, 0, 2),
-        ("C", 1, 4, 2),
-        ("D", 1, 4, 2)
+        ("A", 1, 2, 5),
+        ("B", 1, 2, -1),
+        ("C", 1, -1, 2),
+        ("D", 1, 5, 2)
     )
 
     def __init__(self):
