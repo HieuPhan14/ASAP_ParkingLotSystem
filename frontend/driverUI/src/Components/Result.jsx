@@ -5,6 +5,7 @@ import {Link} from 'react-router-dom';
 const Result = () => {
     const location = useLocation();
     const { result } = location.state || {};
+    console.log(result)
 
     return <div className="flex justify-center">
         <div className="relative flex flex-col items-center bg-cover bg-center bg-no-repeat h-screen w-screen max-w-4xl"
