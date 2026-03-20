@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install pytest)",
+      "Bash(python -m pytest tests/test_airline_controller.py -v)",
+      "Bash(pip show motor)",
+      "Bash(pip show pytest)",
+      "Bash(source venv/bin/activate)",
+      "Bash(python -c \"import matplotlib\")"
+    ]
+  }
+}
