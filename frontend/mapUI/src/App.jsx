@@ -2,6 +2,9 @@ import Map from "./Components/Map"
 import * as mapService from "./services/map"
 import { useState, useEffect } from "react"
 import {clsx} from 'clsx'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faPlaneDeparture } from '@fortawesome/free-solid-svg-icons'
+import { faArchway } from '@fortawesome/free-solid-svg-icons'
 
 const App = () => {
   const [maps, setMaps] = useState([]);
@@ -16,8 +19,8 @@ const App = () => {
     };
     fetchMaps();
 
-    // const interval = setInterval(fetchMaps, 1000);
-    // return () => clearInterval(interval);
+    const interval = setInterval(fetchMaps, 1000);
+    return () => clearInterval(interval);
   }, []);
 
   const filteredLots = maps.filter((lot) => lot.parking_floor_level == currentFloor)
@@ -30,9 +33,104 @@ const App = () => {
           PARKING MAP
         </h1>
         
-        <div className="border border-red-400 flex flex-wrap border border-white/20 w-[377px]">
+        {/* 3x3 layout wrapper */}
+      <div className="grid grid-cols-[220px_377px_220px] grid-rows-[120px_377px_120px] gap-4">
+        
+        {/* top empty */}
+        <div/>
+        
+        {/* top - Gate C */}
+        <div className="flex flex-col items-center justify-end gap-2 pb-2">
+          
+          {/* airlines */}
+          <div className="flex gap-10">
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">Delta airline</span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">JAL airline</span>
+            </div>
+          </div>
+
+          <FontAwesomeIcon icon={faArchway} className="text-white/40 text-3xl"/>
+          <span className="text-sky-500 text-[11px] font-bold tracking-[3px] uppercase">Terminal C</span>
+        </div>
+
+        {/* top empty */}
+        <div/>
+
+        {/* left - Gate B */}
+        <div className="flex items-center justify-center gap-3">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">Canada Airline</span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">Lufthansa Airline</span>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center justify-center">
+            <FontAwesomeIcon icon={faArchway} className="text-white/40 text-3xl"/>
+            <span className="text-sky-500 text-[11px] font-bold tracking-[3px] uppercase">Terminal B</span>
+          </div>
+        </div>
+
+        {/* CENTER - the actual map */}
+        <div className="flex flex-wrap border border-white/20 w-[377px] h-[377px]">
           {parkingLots}
         </div>
+
+        {/* right - Gate A */}
+        <div className="flex items-center justify-center gap-3">
+          <div className="flex flex-col items-center justify-center">
+            <FontAwesomeIcon icon={faArchway} className="text-white/40 text-3xl"/>
+            <span className="text-sky-500 text-[11px] font-bold tracking-[3px] uppercase">Terminal A</span>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">Korean Airline</span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">United Airline</span>
+            </div>
+          </div>
+
+        </div>
+
+        {/* bottom empty */}
+        <div/>
+
+        {/* bottom - Gate D */}
+        <div className="flex flex-col items-center justify-end gap-2 pb-2">
+          
+          {/* airlines */}
+          <FontAwesomeIcon icon={faArchway} className="text-white/40 text-3xl"/>
+          <span className="text-sky-500 text-[11px] font-bold tracking-[3px] uppercase">Terminal D</span>
+
+          <div className="flex gap-10">
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">Canadian North</span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">Alaska airline</span>
+            </div>
+          </div>
+
+        </div>
+        {/* bottom empty */}
+        <div/>
+
+      </div>
         
       <div className= "flex gap-4 mt-6">
         <button
@@ -62,7 +160,7 @@ const App = () => {
       </div>
 
     </div>
-    
+   
   )
 }
 
