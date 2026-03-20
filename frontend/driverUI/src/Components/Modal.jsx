@@ -35,11 +35,6 @@ const Modal = (props) => {
                         value={airline}
                         onChange = {(e) => setAirline(e.target.value)}
                     >
-<<<<<<< Updated upstream
-                        <option className="bg-slate-800 text-white" value="korean">Korean</option>
-                        <option className="bg-slate-800 text-white" value="iran">Iran</option>
-                        <option className="bg-slate-800 text-white" value="vietnam">Vietnam</option>
-=======
                         <option className="bg-slate-800 text-white" value="Korean Air">Korean Airline</option>
                         <option className="bg-slate-800 text-white" value="United">United Airline</option>
                         <option className="bg-slate-800 text-white" value="Air Canada">Canada Airline</option>
@@ -48,7 +43,6 @@ const Modal = (props) => {
                         <option className="bg-slate-800 text-white" value="JAL">JAL Airline</option>
                         <option className="bg-slate-800 text-white" value="Canadian North">Canadian North Airline</option>
                         <option className="bg-slate-800 text-white" value="Alaska Airlines">Alaska Airlines</option>
->>>>>>> Stashed changes
                     </select>
                 </div>
                     <button
