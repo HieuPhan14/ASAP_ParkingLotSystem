@@ -3,7 +3,7 @@ import {useState} from 'react';
 import { useNavigate } from "react-router-dom";
 
 const Modal = (props) => {
-    const [airline, setAirline] = useState("korean");
+    const [airline, setAirline] = useState("Korean Air");
     const navigate = useNavigate();
 
     const { floor } = props;
