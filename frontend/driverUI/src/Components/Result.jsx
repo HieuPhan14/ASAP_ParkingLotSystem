@@ -21,20 +21,20 @@ const Result = () => {
             <div className="flex flex-col items-center bg-white/10 backdrop-blur-2xl border border-white/20 rounded-2xl px-16 py-10 shadow-2xl">
                 <div className="flex flex-col items-center">
                     <span className="text-white/50 text-lg tracking-[4px]">LOT ID</span>
-                    <span className="text-white text-5xl font-black">{result.lot_id}</span>
+                    <span className="text-white text-5xl font-black">{result.assigned_parking_lot.id}</span>
                 </div>
             </div>
 
             <div className="w-full h-[1px] bg-white/50">
                 <div className="flex justify-center gap-12">
-                    <div className="flex flex-col items-center">
+                    {/* <div className="flex flex-col items-center">
                         <span className="text-white/50 text-3xl tracking-[4px]">ZONE</span>
                         <span className="text-sky-400 text-4xl font-bold">{result.zone}</span>
-                    </div>
+                    </div> */}
 
                     <div className="flex flex-col items-center">
                         <span className="text-white/50 text-3xl tracking-[4px]">FLOOR</span>
-                        <span className="text-sky-400 text-4xl font-bold">{result.parking_floor_level}</span>
+                        <span className="text-sky-400 text-4xl font-bold">{result.assigned_parking_lot.location}</span>
                     </div>
                 </div>
             </div>
