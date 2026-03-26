@@ -132,10 +132,11 @@ async def remove_all_parking_lots():
 @app.post("/update_all_parking_lots_availability")
 async def update_all_parking_lots_availability(is_available: bool):
     try:
-        result = await ParkingController().update_all_lots_availability(DB_NAME, COLLECTION_NAME, is_available)
+        result = await ParkingController().update_all_parking_lots_availability(DB_NAME, COLLECTION_NAME, is_available)
         return {
             "success": True,
-            "updated_count": result["updated_count"],
+            "matched_count": result["matched_count"],   
+            "modified_count": result["modified_count"],
             "new_availability": is_available,
             "database": DB_NAME,
             "collection": COLLECTION_NAME,
