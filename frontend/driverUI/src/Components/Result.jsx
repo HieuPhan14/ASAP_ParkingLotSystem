@@ -35,7 +35,7 @@ const Result = () => {
 
                     <div className="flex flex-col items-center">
                         <span className="text-white/50 text-3xl tracking-[4px]">FLOOR</span>
-                        <span className="text-sky-400 text-4xl font-bold">{result.assigned_parking_lot.location}</span>
+                        <span className="text-sky-400 text-4xl font-bold">{result.assigned_parking_lot.floor_level}</span>
                     </div>
                 </div>
             </div>
