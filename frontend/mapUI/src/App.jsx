@@ -1,9 +1,14 @@
 import Map from "./Components/Map"
 import * as mapService from "./services/map"
 import { useState, useEffect } from "react"
+import {clsx} from 'clsx'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faPlaneDeparture } from '@fortawesome/free-solid-svg-icons'
+import { faArchway } from '@fortawesome/free-solid-svg-icons'
 
 const App = () => {
   const [maps, setMaps] = useState([]);
+  const [currentFloor, setCurrentFloor] = useState(1);
   
   useEffect (() => {
     const fetchMaps = async () => {
@@ -18,7 +23,8 @@ const App = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const parkingLots = maps.map((lot) => <Map lotInfo={lot} key={lot.lot_id}/>)
+  const filteredLots = maps.filter((lot) => lot.parking_floor_level == currentFloor)
+  const parkingLots = filteredLots.map((lot) => <Map lotInfo={lot} key={lot.lot_id}/>)
 
   return (   
     <div className="flex justify-center">
@@ -27,15 +33,134 @@ const App = () => {
           PARKING MAP
         </h1>
         
-        <div className="border border-red-400 flex flex-wrap border border-white/20 w-[377px]">
+        {/* 3x3 layout wrapper */}
+      <div className="grid grid-cols-[220px_377px_220px] grid-rows-[120px_377px_120px] gap-4">
+        
+        {/* top empty */}
+        <div/>
+        
+        {/* top - Gate C */}
+        <div className="flex flex-col items-center justify-end gap-2 pb-2">
+          
+          {/* airlines */}
+          <div className="flex gap-10">
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">Delta airline</span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">JAL airline</span>
+            </div>
+          </div>
+
+          <FontAwesomeIcon icon={faArchway} className="text-white/40 text-3xl"/>
+          <span className="text-sky-500 text-[11px] font-bold tracking-[3px] uppercase">Terminal C</span>
+        </div>
+
+        {/* top empty */}
+        <div/>
+
+        {/* left - Gate B */}
+        <div className="flex items-center justify-center gap-3">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">Canada Airline</span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">Lufthansa Airline</span>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center justify-center">
+            <FontAwesomeIcon icon={faArchway} className="text-white/40 text-3xl"/>
+            <span className="text-sky-500 text-[11px] font-bold tracking-[3px] uppercase">Terminal B</span>
+          </div>
+        </div>
+
+        {/* CENTER - the actual map */}
+        <div className="flex flex-wrap border border-white/20 w-[377px] h-[377px]">
           {parkingLots}
         </div>
-{/* 
-        <div className="mt-4 text-white/50 text-xs tracking-[4px]">
-          {maps.length > 0 && `FLOOR LEVEL ${maps[0].parking_floor_level}`}
-        </div> */}
+
+        {/* right - Gate A */}
+        <div className="flex items-center justify-center gap-3">
+          <div className="flex flex-col items-center justify-center">
+            <FontAwesomeIcon icon={faArchway} className="text-white/40 text-3xl"/>
+            <span className="text-sky-500 text-[11px] font-bold tracking-[3px] uppercase">Terminal A</span>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">Korean Airline</span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">United Airline</span>
+            </div>
+          </div>
+
+        </div>
+
+        {/* bottom empty */}
+        <div/>
+
+        {/* bottom - Gate D */}
+        <div className="flex flex-col items-center justify-end gap-2 pb-2">
+          
+          {/* airlines */}
+          <FontAwesomeIcon icon={faArchway} className="text-white/40 text-3xl"/>
+          <span className="text-sky-500 text-[11px] font-bold tracking-[3px] uppercase">Terminal D</span>
+
+          <div className="flex gap-10">
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">Canadian North</span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
+              <span className="text-white/50 text-[9px] tracking-widest uppercase">Alaska airline</span>
+            </div>
+          </div>
+
+        </div>
+        {/* bottom empty */}
+        <div/>
+
       </div>
+        
+      <div className= "flex gap-4 mt-6">
+        <button
+          onClick={() => setCurrentFloor(1)}
+          className={clsx(
+            "px-8 py-3 rounded-full text-sm tracking-[3px] uppercase transition-all duration-300",
+            currentFloor === 1 
+              ? "bg-sky-500/40 border border-sky-400 text-sky-400" 
+              : "bg-white/10 border border-white/20 text-white/50 hover:border-white/40"
+          )}
+        >
+          Floor 1
+        </button>
+
+        <button 
+          onClick={() => setCurrentFloor(2)}
+          className={clsx(
+            "px-8 py-3 rounded-full text-sm tracking-[3px] uppercase transition-all duration-300",
+            currentFloor === 2 
+              ? "bg-sky-500/40 border border-sky-400 text-sky-400" 
+              : "bg-white/10 border border-white/20 text-white/50 hover:border-white/40"
+          )}
+        >
+          Floor 2
+        </button>
+      </div>
+      </div>
+
     </div>
+   
   )
 }
 
