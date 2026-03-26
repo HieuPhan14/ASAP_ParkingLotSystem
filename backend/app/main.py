@@ -166,6 +166,7 @@ async def assign_parking_spot(payload: AssignParkingSpotRequest):
             "success": True,
             "assigned_parking_lot": {
                 "id": assigned_parking_lot.id,
+                "floor_level": assigned_parking_lot.parking_floor_level,
                 "location": assigned_parking_lot.get_lot_location(),
             },
         }
