@@ -132,6 +132,18 @@ class ParkingController:
         updated_doc = await target_collection.find_one({"lot_id": lot_id})
         return _serialize_doc(updated_doc) if updated_doc else None
 
+    async def atomic_claim_lot(self, db_name: str, collection_name: str, lot_id: int):
+        from app.db import get_db
+
+        db = get_db()
+        target_collection = db.client[db_name][collection_name]
+        result = await target_collection.find_one_and_update(
+            {"lot_id": lot_id, "is_available": True},
+            {"$set": {"is_available": False}},
+            return_document=True,
+        )
+        return result
+
     async def delete_all_parking_lots(
         self,
         db_name: str,
