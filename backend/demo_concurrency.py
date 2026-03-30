@@ -123,6 +123,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Concurrency demo for ASAP parking system")
     parser.add_argument("--kiosks", type=int, default=4, help="Number of simultaneous kiosks")
     parser.add_argument("--airline", type=str, default="Korean Air", help="Airline name")
+
+    
     parser.add_argument("--floor", type=int, default=1, help="Floor level")
     args = parser.parse_args()
 
