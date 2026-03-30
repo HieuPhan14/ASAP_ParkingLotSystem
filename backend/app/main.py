@@ -1,4 +1,5 @@
 import os
+import time
 from pathlib import Path
 import sys
 from typing import Optional
@@ -16,6 +17,10 @@ from controller.parking_controller import ParkingController
 from controller.airline_controller import AirlineController
 from controller.gate_controller import GateController
 from parking_spot_assign_engine import ParkingSpotAssignEngine
+
+# store last assigned airline in memory for UI effect
+last_assigned_airline = None
+last_assigned_timestamp = None
 
 load_dotenv()
 DB_NAME = os.getenv("DB_NAME") or "parkingLotDB"
@@ -161,6 +166,10 @@ async def assign_parking_spot(payload: AssignParkingSpotRequest):
         airline, floor_level, DB_NAME, AIRLINE_COLLECTION_NAME, GATE_COLLECTION_NAME, COLLECTION_NAME
     )
     if assigned_parking_lot:
+        global last_assigned_airline, last_assigned_timestamp
+        last_assigned_airline = airline
+        last_assigned_timestamp = time.time()
+
         print(f"Assigned parking lot: ID {assigned_parking_lot.id}, Location {assigned_parking_lot.get_lot_location()}")
         return {
             "success": True,
@@ -174,6 +183,9 @@ async def assign_parking_spot(payload: AssignParkingSpotRequest):
         print("No available parking spot found.")
         raise HTTPException(status_code=404, detail="No available parking spot found for the destination.")
 
+@app.get("/last_assigned")
+async def get_last_assigned():
+    return {"airline": last_assigned_airline, "timestamp": last_assigned_timestamp}
 
 @app.post("/generate_airlines")
 async def generate_airlines():
