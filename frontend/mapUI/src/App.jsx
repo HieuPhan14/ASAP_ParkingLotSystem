@@ -21,9 +21,9 @@ const App = () => {
 
       // flashing effect when airline assigned
       const response2 = await mapService.getLastAssigned();
-      const { airline, timestamp } = await response2.json();
-      if (airline && timestamp !== lastSeenTimestamp.current) {
-        lastSeenTimestamp.current = timestamp;
+      const { airline, assigned_at } = await response2.json();
+      if (airline && assigned_at !== lastSeenTimestamp.current) {
+        lastSeenTimestamp.current = assigned_at;
         setFlashingAirline(airline);
         setTimeout(() => setFlashingAirline(null), 3000);
       }

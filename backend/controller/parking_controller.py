@@ -1,5 +1,6 @@
 from pathlib import Path
 import sys
+from datetime import datetime, timezone
 from bson import ObjectId
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -132,14 +133,14 @@ class ParkingController:
         updated_doc = await target_collection.find_one({"lot_id": lot_id})
         return _serialize_doc(updated_doc) if updated_doc else None
 
-    async def atomic_claim_lot(self, db_name: str, collection_name: str, lot_id: int):
+    async def atomic_claim_lot(self, db_name: str, collection_name: str, lot_id: int, airline_name: str):
         from app.db import get_db
 
         db = get_db()
         target_collection = db.client[db_name][collection_name]
         result = await target_collection.find_one_and_update(
             {"lot_id": lot_id, "is_available": True},
-            {"$set": {"is_available": False}},
+            {"$set": {"is_available": False, "assigned_at": datetime.now(timezone.utc), "assigned_airline": airline_name}},
             return_document=True,
         )
         return result

@@ -68,7 +68,7 @@ class ParkingSpotAssignEngine:
 
         for lot in sorted_lots:
             result = await self.parking_controller.atomic_claim_lot(
-                db_name, parking_collection_name, lot.id
+                db_name, parking_collection_name, lot.id, airline_name
             )
             if result is not None:
                 print(f"Assigned lot {lot.id} to {airline_name}")
