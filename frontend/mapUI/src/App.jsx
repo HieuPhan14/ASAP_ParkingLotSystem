@@ -38,6 +38,14 @@ const App = () => {
   const filteredLots = maps.filter((lot) => lot.parking_floor_level == currentFloor)
   const parkingLots = filteredLots.map((lot) => <Map lotInfo={lot} key={lot.lot_id}/>)
 
+  // function randomly choose a spot to set available again
+  const handleCarLeave = async () => {
+    const unavailableLots = maps.filter((lot) => !lot.is_available && lot.parking_floor_level == currentFloor);
+    if (unavailableLots.length == 0) return;
+    const randomLot = unavailableLots[Math.floor(Math.random() * unavailableLots.length)];
+    await mapService.setLotAvailability(randomLot.lot_id, true);
+  }
+
   return (   
     <div className="flex justify-center">
       <div className="py-10 flex flex-col items-center min-h-screen bg-slate-800/90 w-screen max-w-4xl">
@@ -169,6 +177,15 @@ const App = () => {
           Floor 2
         </button>
       </div>
+
+      <button
+        onClick={handleCarLeave}
+        className="mt-4 px-8 py-3 rounded-full text-sm tracking-[3px] uppercase transition-all duration-300
+          bg-white/10 border border-white/20 text-white/50 hover:border-emerald-400 hover:text-emerald-400"
+      >
+        CAR LEAVE
+      </button>
+
       </div>
 
     </div>
