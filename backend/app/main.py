@@ -261,3 +261,24 @@ async def get_all_gates_db(limit: int = 1000):
         return await GateController().get_all_gates(DB_NAME, GATE_COLLECTION_NAME, limit)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to fetch {DB_NAME}.{GATE_COLLECTION_NAME}: {exc}")
+
+
+@app.get("/last_assigned")
+async def get_last_assigned():
+    from app.db import get_db
+    db = get_db()
+    col = db.client[DB_NAME][COLLECTION_NAME]
+    doc = await col.find_one(
+        {"is_available": False, "assigned_at": {"$exists": True}},
+        sort=[("assigned_at", -1)],
+    )
+    if doc is None:
+        raise HTTPException(status_code=404, detail="No assigned parking lot found.")
+    return {
+        "lot_id": doc.get("lot_id"),
+        "airline": doc.get("assigned_airline"),
+        "assigned_at": doc.get("assigned_at"),
+        "location": doc.get("location"),
+        "floor_level": doc.get("parking_floor_level"),
+    }
+    
