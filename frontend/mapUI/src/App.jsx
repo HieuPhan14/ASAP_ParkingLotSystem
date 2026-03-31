@@ -1,6 +1,6 @@
 import Map from "./Components/Map"
 import * as mapService from "./services/map"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import {clsx} from 'clsx'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPlaneDeparture } from '@fortawesome/free-solid-svg-icons'
@@ -9,8 +9,6 @@ import { faArchway } from '@fortawesome/free-solid-svg-icons'
 const App = () => {
   const [maps, setMaps] = useState([]);
   const [currentFloor, setCurrentFloor] = useState(1);
-  const [flashingAirline, setFlashingAirline] = useState(null);
-  const lastSeenTimestamp = useRef(null);
   
   useEffect (() => {
     const fetchMaps = async () => {
@@ -18,17 +16,7 @@ const App = () => {
       const result = await response.json();
       console.log(result);
       setMaps(result);
-
-      // flashing effect when airline assigned
-      const response2 = await mapService.getLastAssigned();
-      const { airline, timestamp } = await response2.json();
-      if (airline && timestamp !== lastSeenTimestamp.current) {
-        lastSeenTimestamp.current = timestamp;
-        setFlashingAirline(airline);
-        setTimeout(() => setFlashingAirline(null), 3000);
-      }
     };
-    
     fetchMaps();
 
     const interval = setInterval(fetchMaps, 1000);
@@ -57,11 +45,11 @@ const App = () => {
           {/* airlines */}
           <div className="flex gap-10">
             <div className="flex flex-col items-center gap-2">
-              <FontAwesomeIcon icon={faPlaneDeparture} className={clsx("text-xl", flashingAirline === "Delta" ? "text-amber-400 animate-pulse" : "text-sky-600")}/>
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
               <span className="text-white/50 text-[9px] tracking-widest uppercase">Delta airline</span>
             </div>
             <div className="flex flex-col items-center gap-2">
-              <FontAwesomeIcon icon={faPlaneDeparture} className={clsx("text-xl", flashingAirline === "JAL" ? "text-amber-400 animate-pulse" : "text-sky-600")}/>
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
               <span className="text-white/50 text-[9px] tracking-widest uppercase">JAL airline</span>
             </div>
           </div>
@@ -77,11 +65,11 @@ const App = () => {
         <div className="flex items-center justify-center gap-3">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col items-center gap-2">
-              <FontAwesomeIcon icon={faPlaneDeparture} className={clsx("text-xl", flashingAirline === "Air Canada" ? "text-amber-400 animate-pulse" : "text-sky-600")}/>
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
               <span className="text-white/50 text-[9px] tracking-widest uppercase">Canada Airline</span>
             </div>
             <div className="flex flex-col items-center gap-2">
-              <FontAwesomeIcon icon={faPlaneDeparture} className={clsx("text-xl", flashingAirline === "Lufthansa" ? "text-amber-400 animate-pulse" : "text-sky-600")}/>
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
               <span className="text-white/50 text-[9px] tracking-widest uppercase">Lufthansa Airline</span>
             </div>
           </div>
@@ -106,11 +94,11 @@ const App = () => {
 
           <div className="flex flex-col gap-4">
             <div className="flex flex-col items-center gap-2">
-              <FontAwesomeIcon icon={faPlaneDeparture} className={clsx("text-xl", flashingAirline === "Korean Air" ? "text-amber-400 animate-pulse" : "text-sky-600")}/>
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
               <span className="text-white/50 text-[9px] tracking-widest uppercase">Korean Airline</span>
             </div>
             <div className="flex flex-col items-center gap-2">
-              <FontAwesomeIcon icon={faPlaneDeparture} className={clsx("text-xl", flashingAirline === "United" ? "text-amber-400 animate-pulse" : "text-sky-600")}/>
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
               <span className="text-white/50 text-[9px] tracking-widest uppercase">United Airline</span>
             </div>
           </div>
@@ -129,11 +117,11 @@ const App = () => {
 
           <div className="flex gap-10">
             <div className="flex flex-col items-center gap-2">
-              <FontAwesomeIcon icon={faPlaneDeparture} className={clsx("text-xl", flashingAirline === "Canadian North" ? "text-amber-400 animate-pulse" : "text-sky-600")}/>
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
               <span className="text-white/50 text-[9px] tracking-widest uppercase">Canadian North</span>
             </div>
             <div className="flex flex-col items-center gap-2">
-              <FontAwesomeIcon icon={faPlaneDeparture} className={clsx("text-xl", flashingAirline === "Alaska Airlines" ? "text-amber-400 animate-pulse" : "text-sky-600")}/>
+              <FontAwesomeIcon icon={faPlaneDeparture} className="text-sky-600 text-xl"/>
               <span className="text-white/50 text-[9px] tracking-widest uppercase">Alaska airline</span>
             </div>
           </div>
