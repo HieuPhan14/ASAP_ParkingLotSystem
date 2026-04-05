@@ -1,6 +1,5 @@
 from pathlib import Path
 import sys
-from bson import ObjectId
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = PROJECT_ROOT / "backend"
@@ -8,10 +7,6 @@ sys.path.insert(0, str(BACKEND_DIR))
 sys.path.insert(0, str(BACKEND_DIR / "class"))
 
 from gate import Gate
-
-
-def _serialize_doc(doc: dict) -> dict:
-    return {k: str(v) if isinstance(v, ObjectId) else v for k, v in doc.items()}
 
 
 class GateController:
@@ -24,6 +19,10 @@ class GateController:
 
     def __init__(self):
         self.gates = []
+
+    def _get_collection(self, db_name: str, collection_name: str):
+        from app.db import get_db
+        return get_db()[db_name][collection_name]
 
     def add_gate(self, gate_id: str, level: int, x: float, y: float):
         gate = Gate(gate_id, level, x, y)
@@ -55,26 +54,23 @@ class GateController:
         collection_name: str = "gates",
         replace_existing: bool = True,
     ):
-        from app.db import get_db
-
         self.gates = []
         for gate_id, level, x, y in self.DEFAULT_GATES:
             self.add_gate(gate_id, level, x, y)
 
         docs_to_add = [self.gate_to_doc(gate) for gate in self.gates]
-        db = get_db()
-        target_collection = db.client[db_name][collection_name]
+        col = self._get_collection(db_name, collection_name)
 
         deleted_count = 0
         if replace_existing:
-            delete_result = await target_collection.delete_many({})
+            delete_result = await col.delete_many({})
             deleted_count = delete_result.deleted_count
 
         if not docs_to_add:
             return {"inserted_count": 0, "deleted_count": deleted_count, "gates": []}
 
         gates_response = [dict(doc) for doc in docs_to_add]
-        insert_result = await target_collection.insert_many(docs_to_add)
+        insert_result = await col.insert_many(docs_to_add)
         return {
             "inserted_count": len(insert_result.inserted_ids),
             "deleted_count": deleted_count,
@@ -82,11 +78,8 @@ class GateController:
         }
 
     async def load_gates_from_db(self, db_name: str, collection_name: str):
-        from app.db import get_db
-
-        db = get_db()
-        target_collection = db.client[db_name][collection_name]
-        docs = await target_collection.find({}).to_list(length=None)
+        col = self._get_collection(db_name, collection_name)
+        docs = await col.find({}).to_list(length=None)
         self.gates = []
         for doc in docs:
             self.add_gate(doc["gate_id"], doc["level"], doc["location"]["x"], doc["location"]["y"])
@@ -97,12 +90,10 @@ class GateController:
         collection_name: str,
         limit: int = 1000,
     ):
-        from app.db import get_db
-
-        db = get_db()
-        target_collection = db.client[db_name][collection_name]
-        docs = await target_collection.find({}).limit(limit).to_list(length=limit)
-        return [_serialize_doc(doc) for doc in docs]
+        from app.db import serialize_doc
+        col = self._get_collection(db_name, collection_name)
+        docs = await col.find({}).limit(limit).to_list(length=limit)
+        return [serialize_doc(doc) for doc in docs]
 
 
 if __name__ == "__main__":

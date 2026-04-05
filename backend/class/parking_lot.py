@@ -13,10 +13,6 @@ class ParkingLot:
         int_id = int(str_id)
         return int_id
 
-    def get_parking_id(self):
-        return self.id
-
-
 if __name__ == "__main__":
     lot = ParkingLot(2, 10, 10, True)
     print(f"Parking Lot Location: {lot.location}, Available: {lot.is_available}, Floor Level: {lot.parking_floor_level}")

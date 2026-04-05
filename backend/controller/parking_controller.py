@@ -1,7 +1,6 @@
 from pathlib import Path
 import sys
 from datetime import datetime, timezone
-from bson import ObjectId
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = PROJECT_ROOT / "backend"
@@ -10,13 +9,13 @@ sys.path.insert(0, str(BACKEND_DIR))
 from parking_lot import ParkingLot
 
 
-def _serialize_doc(doc: dict) -> dict:
-    return {k: str(v) if isinstance(v, ObjectId) else v for k, v in doc.items()}
-
-
 class ParkingController:
     def __init__(self):
         self.parking_lots = []
+
+    def _get_collection(self, db_name: str, collection_name: str):
+        from app.db import get_db
+        return get_db()[db_name][collection_name]
 
     def generate_parking_lots(self, row: int, column: int):
         # Generate parking lots in a 2d grid on floor 1
@@ -74,31 +73,25 @@ class ParkingController:
         db_name: str = "parkingLotDB",
         collection_name: str = "parkingLotCollection",
     ):
-        from app.db import get_db
-
-        db = get_db()
-        target_collection = db.client[db_name][collection_name]
+        col = self._get_collection(db_name, collection_name)
         docs_to_add = [self.lot_to_doc(lot) for lot in self.get_current_parking_lots()]
         if not docs_to_add:
             return {"inserted_count": 0}
-        result = await target_collection.insert_many(docs_to_add)
+        result = await col.insert_many(docs_to_add)
         return {"inserted_count": len(result.inserted_ids)}
 
     async def load_parking_lots_from_db(self, db_name: str, collection_name: str):
-        from app.db import get_db
-
-        db = get_db()
-        target_collection = db.client[db_name][collection_name]
-        docs = await target_collection.find({}).to_list(length=None)
-        self.parking_lots = []
-        for doc in docs:
-            lot = ParkingLot(
+        col = self._get_collection(db_name, collection_name)
+        docs = await col.find({}).to_list(length=None)
+        self.parking_lots = [
+            ParkingLot(
                 doc["parking_floor_level"],
                 doc["location"]["x"],
                 doc["location"]["y"],
                 doc["is_available"],
             )
-            self.parking_lots.append(lot)
+            for doc in docs
+        ]
 
     async def get_all_parking_lots(
         self,
@@ -106,12 +99,10 @@ class ParkingController:
         collection_name: str,
         limit: int = 1000,
     ):
-        from app.db import get_db
-
-        db = get_db()
-        target_collection = db.client[db_name][collection_name]
-        docs = await target_collection.find({}).limit(limit).to_list(length=limit)
-        return [_serialize_doc(doc) for doc in docs]
+        from app.db import serialize_doc
+        col = self._get_collection(db_name, collection_name)
+        docs = await col.find({}).limit(limit).to_list(length=limit)
+        return [serialize_doc(doc) for doc in docs]
 
     async def update_lot_availability(
         self,
@@ -120,25 +111,20 @@ class ParkingController:
         lot_id: int,
         is_available: bool,
     ):
-        from app.db import get_db
-
-        db = get_db()
-        target_collection = db.client[db_name][collection_name]
-        result = await target_collection.update_one(
+        from app.db import serialize_doc
+        col = self._get_collection(db_name, collection_name)
+        result = await col.update_one(
             {"lot_id": lot_id},
             {"$set": {"is_available": is_available}},
         )
         if result.matched_count == 0:
             return None
-        updated_doc = await target_collection.find_one({"lot_id": lot_id})
-        return _serialize_doc(updated_doc) if updated_doc else None
+        updated_doc = await col.find_one({"lot_id": lot_id})
+        return serialize_doc(updated_doc) if updated_doc else None
 
     async def atomic_claim_lot(self, db_name: str, collection_name: str, lot_id: int, airline_name: str):
-        from app.db import get_db
-
-        db = get_db()
-        target_collection = db.client[db_name][collection_name]
-        result = await target_collection.find_one_and_update(
+        col = self._get_collection(db_name, collection_name)
+        result = await col.find_one_and_update(
             {"lot_id": lot_id, "is_available": True},
             {"$set": {"is_available": False, "assigned_at": datetime.now(timezone.utc), "assigned_airline": airline_name}},
             return_document=True,
@@ -150,24 +136,18 @@ class ParkingController:
         db_name: str,
         collection_name: str,
     ):
-        from app.db import get_db
-
-        db = get_db()
-        target_collection = db.client[db_name][collection_name]
-        result = await target_collection.delete_many({})
+        col = self._get_collection(db_name, collection_name)
+        result = await col.delete_many({})
         return {"deleted_count": result.deleted_count}
-    
+
     async def update_all_parking_lots_availability(
         self,
         db_name: str,
         collection_name: str,
         is_available: bool,
     ):
-        from app.db import get_db
-
-        db = get_db()
-        target_collection = db.client[db_name][collection_name]
-        result = await target_collection.update_many(
+        col = self._get_collection(db_name, collection_name)
+        result = await col.update_many(
             {},
             {"$set": {"is_available": is_available}},
         )
