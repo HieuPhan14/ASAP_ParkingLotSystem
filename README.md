@@ -163,6 +163,7 @@ curl -X POST http://localhost:8000/generate_parking_lots
 
 - **Test suite** — generating pytest tests for the parking controller, assignment engine, tie-breaking logic, and concurrency/race condition handling.
 - **Backend refactoring** — identifying and removing code smells (duplicated `_serialize_doc`, repeated collection-access boilerplate, duplicated lookup logic in the assignment engine, unused methods) and reducing structural and reading complexity.
+- **Frontend refactoring** — identifying and removing code smells across `driverUI` and `mapUI`: extracted a reusable `PageBackground` component to eliminate duplicated background-image markup across `Begin`, `FlightType`, `NoResult`, and `Result`; extracted a reusable `AirlineIcon` component to replace eight repeated icon+label blocks in `mapUI/App.jsx`; extracted named handler functions (`handleFloorSelect`, `handleSubmit`, `floorButtonClass`) out of inline JSX; renamed the `onTouch` prop to `onSelect` for clarity; removed `console.log` debug statements and dead commented-out code; and sorted parking lots by `lot_id` for consistent rendering.
 - **Parking lot assignment algorithm** — designing the Euclidean distance-based spot selection, the airline → gate → floor → closest spot pipeline, and the atomic `findOneAndUpdate` retry strategy for concurrent kiosk requests.
 
 ## Git workflow
