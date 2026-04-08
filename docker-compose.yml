@@ -1,0 +1,63 @@
+# services:
+#   backend:
+#     build:
+#       context: ./backend
+#       dockerfile: Dockerfile
+#     ports:
+#       - "8000:8000"
+#     env_file:
+#       - ./backend/.env
+
+
+
+
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: parking-mongo
+    # to use Atlas db, to use local mongodb container, I have commented out 
+    # profiles: ["localdb"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build: ./backend
+    container_name: parking-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+
+  mapui:
+    build:
+      context: ./frontend/mapUI
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/mapUI:/app
+      - /app/node_modules
+
+  driverui:
+    build:
+      context: ./frontend/driverUI
+      dockerfile: Dockerfile
+    ports:
+      - "5174:5174"
+    volumes:
+      - ./frontend/driverUI:/app
+      - /app/node_modules
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+      DB_NAME: parkingLotDB
+      COLLECTION_NAME: parking_lots
+
+      # Atlas-first setup: credentials loaded from backend/.env
+      # DB_NAME: ${DB_NAME:-parkingLotDB}
+      # COLLECTION_NAME: ${COLLECTION_NAME:-parking_lots}
+
+volumes:
+  mongo_data:

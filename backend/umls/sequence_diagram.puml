@@ -1,0 +1,32 @@
+@startuml
+actor Driver
+participant "Kiosk (Frontend)" as Kiosk
+participant "Backend API" as Backend
+participant "Spot Assignment Engine" as Engine
+participant "Parking Lot" as Lot
+
+Driver -> Kiosk: Arrive at kiosk (bar closed)
+Kiosk --> Driver: Prompt arrival/departure + airline
+Driver -> Kiosk: Select type + airline
+Kiosk -> Backend: Send selection data
+Backend -> Engine: Request closest spot
+Engine -> Engine: Extract type + airline
+Engine -> Engine: Map type to floor
+note right of Engine
+Arrival -> Floor 2
+Departure -> Floor 3
+end note
+Engine -> Lot: Find predefined zone by airline
+Lot --> Engine: Zone layout + available spots
+Engine -> Engine: Choose nearest available spot
+alt No available spot in zone
+  Engine -> Lot: Find next closest spots
+  Lot --> Engine: Nearest available spots
+end
+Engine -> Lot: Block chosen spot
+Lot --> Engine: Updated parking_lot object
+Engine --> Backend: Return parking_lot object
+Backend --> Kiosk: Send assignment result
+Kiosk --> Driver: Print ticket with spot number
+Kiosk --> Driver: Open bar (allow entry)
+@enduml

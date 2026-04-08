@@ -1,0 +1,127 @@
+technical design
+
+assigning parking spot logic:
+initially thought calculating the distance between airlines and parking spot would be the best way,
+but realized, it does not work
+
+alternative and better way:
+zone assigning
+each airline has its pre-assigned zone in the parking lot
+ex: Korean Air: "A", Air Canada: "B", Air Canada: "C", ...
+after receieving the information from the kiosk (frontend), the backend extracts floor level
+(2: arriaval, 3:departure) and airline 
+
+Algorithm:
+fronted will be sending floor level and the airline
+each parking spot has its level, x,y
+find the minimum distnace between the parking spot and the gate
+so each parking spot has its distance to each gate 
+for example
+parking_lot1 will have list of distance to each gate
+gateA: 2.5, gateB: 4.1 something likes this 
+then find the avaialble parking spot that has the minimum distance to the gate that has airline 
+
+
+
+connecting points = gate
+Gate A (level:3, x: 2, y: 8): [Korean Air, Air France]
+Gate B (level 3, x: 4, y: 9): [Air Canada, Air China]
+Gate C (level 3, x: 8, y: 2): [Delta]
+
+
+
+
+
+
+zone already points out the closest possible parking spots
+what I have to do: 
+A1 A2 A3 B1 B2
+C1 C2 C3 D1 E1
+E2 E3 F1 F2 F3
+G1 G2 G3 G4 G5
+H1 H2 H3 H4 H5
+
+based on the floor level and airline:
+engine starts with all availalbe spots -> filter parking spots assinged for the airline zone -> 
+find the closest terminal exits 
+assign the smallest row_index (closest to the walkway to terminal)
+
+algorithm:
+restirctions:
+connecting_points must be assigned before 
+(
+Korean Air uses CP (2,4), 
+Air Canada uses CP (2,9),
+Air France uses CP (2, 11)
+)
+
+parking_lots <=> connecting_points <=> airlines
+first parking_lots and connecting_point:
+calculate the distance between the parking lot and the connecting points
+
+connecting_points and airlines:
+calculate the distance between the connectin_points and airlines 
+
+connecting_points = bottle necks 
+better load distribution 
+
+why is this better?
+adding more CPs and airlines do not lower the performance a lot
+
+
+
+time complexity: 
+Airline -> Zone look up: O(1), hash map look up
+DB query: O(log n)
+total: O(log n): not bad
+
+
+Architecture: layered (MVC-like)
+frontend (react) : view
+FastAPI routes (main.py): Controller
+ParkingSpotAssignEngine: Service/Domain logic
+Parking/Airline Controller: repository-like
+MongoDB: Model/data
+
+monolith:
+assignment_engine tightly uses both parking and airline controllers 
+
+under 500: 
+loading airlines into local memory ([] list)
+
+parking lot: around 2200 spots
+using MongoDB geospatial index 
+using 2d index
+
+
+
+Google:
+As of early 2026, there are 57 airlines operating at Vancouver International Airport (YVR).
+Terminal Parkade: ~2,200 stalls (covered, steps from the terminal).
+
+Value Long Term (Templeton): ~2,000+ stalls 
+(located at Templeton Station, 4 minutes away via Canada Line)
+
+
+Claude:
+500–10,000 lots — MongoDB geospatial index (best fit for your stack)
+Instead of loading everything into memory and doing a linear scan, let MongoDB do the spatial search natively:
+
+1. Add a 2d index when seeding:
+
+
+await collection.create_index([("location", "2d")])
+2. Query directly for the closest available spot:
+
+
+await collection.find_one({
+    "is_available": True,
+    "zone": target_zone,
+    "parking_floor_level": floor_level,
+    "location": {
+        "$near": [airline_x, airline_y]
+    }
+})
+MongoDB returns documents sorted by distance at the DB level — no list loading, no in-memory sort. This scales to millions of documents and runs in O(log n) instead of O(n).
+
+This is the most natural upgrade path since you're already on MongoDB.
