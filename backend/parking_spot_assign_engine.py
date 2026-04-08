@@ -9,11 +9,14 @@ class ParkingSpotAssignEngine:
         self.airline_controller = AirlineController()
         self.gate_controller = GateController()
 
-    def euclidean_distance(self, lot, gate):
-        # function to calculate the Euclidean distance between a parking lot and a gate
+    def _euclidean_distance(self, lot, gate):
         return ((lot.location[0] - gate.x) ** 2 + (lot.location[1] - gate.y) ** 2) ** 0.5
 
-    def find_closest_parking_lot(self, airline_name: str, floor_level: int):
+    def _get_available_lots_for_airline(self, airline_name: str, floor_level: int):
+        """Look up the gate for airline_name and return available lots on floor_level sorted by distance.
+
+        Returns None if the airline or its gate is not found, or if no lots are available on the floor.
+        """
         airline = self.airline_controller.find_airline_by_name(airline_name)
         if airline is None:
             print(f"Airline '{airline_name}' not found.")
@@ -32,28 +35,16 @@ class ParkingSpotAssignEngine:
             print("No available parking lots on the requested floor.")
             return None
 
-        return min(available_lots, key=lambda lot: (self.euclidean_distance(lot, gate), lot.id))
+        return sorted(available_lots, key=lambda lot: (self._euclidean_distance(lot, gate), lot.id))
+
+    def find_closest_parking_lot(self, airline_name: str, floor_level: int):
+        lots = self._get_available_lots_for_airline(airline_name, floor_level)
+        if not lots:
+            return None
+        return lots[0]
 
     def find_sorted_parking_lots(self, airline_name: str, floor_level: int):
-        airline = self.airline_controller.find_airline_by_name(airline_name)
-        if airline is None:
-            print(f"Airline '{airline_name}' not found.")
-            return None
-
-        gate = self.gate_controller.find_gate_by_id(airline.gate_id)
-        if gate is None:
-            print(f"Gate '{airline.gate_id}' not found.")
-            return None
-
-        available_lots = [
-            lot for lot in self.parking_controller.get_available_lots()
-            if lot.parking_floor_level == floor_level
-        ]
-        if not available_lots:
-            print("No available parking lots on the requested floor.")
-            return None
-
-        return sorted(available_lots, key=lambda lot: (self.euclidean_distance(lot, gate), lot.id))
+        return self._get_available_lots_for_airline(airline_name, floor_level)
 
     async def _assign_with_retry(
         self,
@@ -63,7 +54,7 @@ class ParkingSpotAssignEngine:
         parking_collection_name: str,
     ):
         sorted_lots = self.find_sorted_parking_lots(airline_name, floor_level)
-        if sorted_lots is None:
+        if not sorted_lots:
             return None
 
         for lot in sorted_lots:
@@ -125,8 +116,9 @@ if __name__ == "__main__":
     for airline_name, floor in test_cases:
         closest_lot = engine.find_closest_parking_lot(airline_name, floor)
         if closest_lot:
-            gate_id = engine.airline_controller.get_gate_id_by_airline_name(airline_name)
-            gate = engine.gate_controller.find_gate_by_id(gate_id) if gate_id else None
+            airline = engine.airline_controller.find_airline_by_name(airline_name)
+            gate_id = airline.gate_id if airline else "unknown"
+            gate = engine.gate_controller.find_gate_by_id(gate_id) if airline else None
             gate_info = f"({gate.x},{gate.y})" if gate else "unknown"
             print(
                 f"{airline_name} → Gate {gate_id} {gate_info} | "

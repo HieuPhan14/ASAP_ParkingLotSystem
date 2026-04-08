@@ -253,8 +253,7 @@ async def get_all_gates_db(limit: int = 1000):
 @app.get("/last_assigned")
 async def get_last_assigned():
     from app.db import get_db
-    db = get_db()
-    col = db.client[DB_NAME][COLLECTION_NAME]
+    col = get_db()[DB_NAME][COLLECTION_NAME]
     doc = await col.find_one(
         {"is_available": False, "assigned_at": {"$exists": True}},
         sort=[("assigned_at", -1)],
