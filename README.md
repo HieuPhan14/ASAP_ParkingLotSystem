@@ -39,7 +39,7 @@ All backend concerns — routing, business logic, database access, and the assig
 | Layer | Technology |
 |-------|------------|
 | Backend API | FastAPI (Python) |
-| Database | MongoDB Atlas (cloud) / MongoDB 7 (local via Docker) |
+| Database | MongoDB Atlas (cloud) |
 | Async DB driver | Motor |
 | Driver UI | React + Vite (port 5174) |
 | Map UI | React + Vite (port 5173) |
