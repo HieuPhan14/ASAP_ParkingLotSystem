@@ -175,5 +175,5 @@ curl -X POST http://localhost:8000/generate_parking_lots
 
 - `main` — stable, production-ready
 - `asap_dev` — integration branch
-- Feature branches: `tayJ_<feature>`, `shayan_<feature>`, etc.
+- Feature branches: `<username>/<feature>`
 - Always rebase onto `asap_dev` before opening a PR
