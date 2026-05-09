@@ -2,6 +2,10 @@
 
 Airport Smart Parking (ASAP) automatically assigns the **closest available parking spot** to a traveller based on their airline and preferred floor. Check-in kiosks submit a request; the system returns the best spot in real time.
 
+## Demo
+
+![ASAP Parking demo](assets/demo.gif)
+
 ## How it works
 
 1. Each airline maps to a **gate** (A, B, C, or D) at one edge of the parking grid.
